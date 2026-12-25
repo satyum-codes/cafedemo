@@ -4,22 +4,23 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Order online</title>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Figtree:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body data-page="shop">
 <header class="top">
   <strong class="brand" id="brand"></strong>
-  <nav><a href="#track">My orders</a><a href="auth.html">Staff login</a><button class="btn gold" id="openCart">Cart (<span id="count">0</span>)</button></nav>
+  <nav><a href="#track">📦 My orders</a><a href="auth.html">👩‍🍳 Staff</a><button class="btn gold" id="openCart">🛒 Cart (<span id="count">0</span>)</button></nav>
 </header>
 <section class="hero">
   <h1 id="heroName"></h1>
   <p id="tagline"></p>
   <p id="openState" class="pill"></p>
+  <ol class="steps"><li><b>1</b> Pick your food</li><li><b>2</b> Check your cart</li><li><b>3</b> Pay and relax</li></ol>
 </section>
 <main class="wrap">
   <div class="tools">
-    <input id="search" type="search" placeholder="Search dishes" aria-label="Search dishes">
+    <input id="search" type="search" placeholder="🔍 Search coffee, sandwich..." aria-label="Search dishes">
     <label class="check"><input type="checkbox" id="vegOnly"> Veg only</label>
   </div>
   <div id="cats" class="chips"></div>
@@ -34,16 +35,17 @@
   <form id="checkout">
     <div class="row"><input id="coupon" placeholder="Coupon code" aria-label="Coupon code"><button type="button" class="btn" id="applyCoupon">Apply</button></div>
     <div id="totals"></div>
-    <input name="name" placeholder="Your name" required>
-    <input name="phone" placeholder="10-digit mobile number" pattern="[0-9]{10}" required>
-    <select name="type"><option>Dine in</option><option>Takeaway</option></select>
-    <input name="table" placeholder="Table number (for dine in)">
+    <label>Your name<input name="name" autocomplete="name" required></label>
+    <label>Mobile number<input name="phone" inputmode="numeric" placeholder="10 digits" pattern="[0-9]{10}" required></label>
+    <label>Where will you eat?<select name="type" id="type"><option>Dine in</option><option>Takeaway</option></select></label>
+    <label id="tableBox">Table number<input name="table"></label>
     <textarea name="note" placeholder="Cooking notes, e.g. less sugar"></textarea>
-    <label class="check"><input type="radio" name="pay" value="Cash" checked> Pay cash at counter</label>
-    <label class="check"><input type="radio" name="pay" value="Online"> Pay online (demo, no money is taken)</label>
-    <button class="btn gold wide">Place order</button>
+    <label class="check"><input type="radio" name="pay" value="Cash" checked> 💵 Cash at the counter</label>
+    <label class="check"><input type="radio" name="pay" value="Online"> 📱 Online (demo, no money is taken)</label>
+    <button class="btn gold wide" id="place">Place order</button>
   </form>
 </dialog>
+<button id="bar" class="bar" hidden><span id="barText"></span><b>View cart</b></button>
 <div id="toast" role="status"></div>
 <script src="script.js"></script>
 </body>

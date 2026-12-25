@@ -32,6 +32,8 @@ const orderHead = o => `<div class="row"><h3>#${esc(o.no)}</h3><span class="pill
   <p>${o.items.map(i => `${i.qty} × ${esc(i.name)}`).join('<br>')}</p>
   <p><b>${rs(o.total)}</b>, ${esc(o.pay)}, ${o.paid ? 'paid' : 'not paid'}</p>`;
 
+const icon = m => ({ coffee: '☕', tea: '🍵', snacks: '🥪', desserts: '🍰', drinks: '🥤', meals: '🍛', pizza: '🍕', burgers: '🍔' })[m.cat.toLowerCase()] || '🍽️';
+
 /* ---------- Customer page ---------- */
 function shop() {
   let cart = load('cart', {}), cat = 'All', coupon = false;
@@ -61,17 +63,21 @@ function shop() {
     const list = menu.filter(m => (cat === 'All' || m.cat === cat) && (!$('#vegOnly').checked || m.veg) && (m.name + m.desc).toLowerCase().includes(q));
     $('#menu').innerHTML = [...new Set(list.map(m => m.cat))].map(c => `<h2>${esc(c)}</h2><div class="board">${list.filter(m => m.cat === c).map(m => `
       <article class="dish ${m.available ? '' : 'out'}">
-        ${m.img ? `<img src="${esc(m.img)}" alt="${esc(m.name)}">` : ''}
+        <div class="thumb">${m.img ? `<img src="${esc(m.img)}" alt="${esc(m.name)}">` : icon(m)}</div>
         <div class="info">
           <div class="leader"><h3><i class="${m.veg ? 'veg' : 'nonveg'}" title="${m.veg ? 'Veg' : 'Non-veg'}"></i>${esc(m.name)}</h3><span></span><b>${rs(m.price)}</b></div>
           <p class="muted">${esc(m.desc)}</p>
           ${m.best ? '<span class="pill">Bestseller</span>' : ''}
-          <button class="btn" data-add="${esc(m.id)}" ${m.available ? '' : 'disabled'}>${m.available ? 'Add to cart' : 'Sold out'}</button>
+          ${cart[m.id] && m.available ? `<span class="qty"><button data-qty="${esc(m.id)}" data-d="-1" aria-label="Less">−</button><b>${cart[m.id]}</b><button data-qty="${esc(m.id)}" data-d="1" aria-label="More">+</button></span>` : `<button class="btn add" data-add="${esc(m.id)}" ${m.available ? '' : 'disabled'}>${m.available ? '+ Add' : 'Sold out'}</button>`}
         </div>
       </article>`).join('')}</div>`).join('') || '<p class="muted">No dishes match. Try another search or category.</p>';
 
     const b = bill();
     $('#count').textContent = lines().reduce((s, l) => s + l.qty, 0);
+    const n = lines().reduce((s, l) => s + l.qty, 0);
+    $('#bar').hidden = !n;
+    $('#barText').textContent = `🛒 ${n} item${n > 1 ? 's' : ''}, ${rs(b.total)}`;
+    $('#place').disabled = !n || !cfg.open;
     $('#lines').innerHTML = lines().map(l => `<div class="row"><span>${esc(l.name)}</span><span class="qty">
       <button data-qty="${esc(l.id)}" data-d="-1" aria-label="Less">−</button>${l.qty}<button data-qty="${esc(l.id)}" data-d="1" aria-label="More">+</button></span><b>${rs(l.price * l.qty)}</b></div>`).join('') || '<p class="muted">Your cart is empty. Add a dish from the menu.</p>';
     $('#totals').innerHTML = [['Subtotal', b.sub], ['Discount', -b.off], [`GST ${cfg.tax}%`, b.tax], ['Total', b.total]]
@@ -97,7 +103,9 @@ function shop() {
     render();
   });
   $('#search').oninput = $('#vegOnly').onchange = render;
-  $('#openCart').onclick = () => $('#cart').showModal();
+  $('#openCart').onclick = $('#bar').onclick = () => $('#cart').showModal();
+  $('#type').onchange = e => $('#tableBox').hidden = e.target.value !== 'Dine in';
+  $('#checkout').onreset = () => $('#tableBox').hidden = false;
   $('#closeCart').onclick = () => $('#cart').close();
   $('#applyCoupon').onclick = () => {
     coupon = $('#coupon').value.trim().toUpperCase() === cfg.code.toUpperCase() && !!cfg.code;
