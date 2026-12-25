@@ -5,12 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Order online</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="icon" href="logo.svg">
 <link rel="stylesheet" href="style.css">
 </head>
 <body data-page="shop">
 <header class="top">
-  <strong class="brand" id="brand"></strong>
-  <nav><a href="#track">My orders</a><a href="auth.html">Staff</a><button class="btn gold" id="openCart">Cart (<span id="count">0</span>)</button></nav>
+  <span class="logo"><img src="logo.svg" alt="" width="40" height="40"><strong class="brand" id="brand"></strong></span>
+  <nav><button class="btn" id="openOrders">My orders</button><a href="auth.html">Staff</a><button class="btn gold" id="openCart">Cart (<span id="count">0</span>)</button></nav>
 </header>
 <section class="hero">
   <h1 id="heroName"></h1>
@@ -22,11 +23,10 @@
   <div class="tools">
     <input id="search" type="search" placeholder="Search coffee, sandwich..." aria-label="Search dishes">
     <label class="check"><input type="checkbox" id="vegOnly"> Veg only</label>
+    <select id="sort" aria-label="Sort dishes"><option value="">Recommended</option><option value="1">Price: low to high</option><option value="-1">Price: high to low</option></select>
   </div>
   <div id="cats" class="chips"></div>
   <div id="menu"></div>
-  <h2 id="track">My orders</h2>
-  <div id="myOrders" class="cards"></div>
 </main>
 
 <dialog id="cart" class="receipt">
@@ -46,6 +46,8 @@
   </form>
 </dialog>
 <button id="bar" class="bar" hidden><span id="barText"></span><b>View cart</b></button>
+<dialog id="ordersBox"><div class="row"><h2>My orders</h2><button type="button" class="link" data-close>Close</button></div><div id="myOrders"></div></dialog>
+<dialog id="dishBox"><div class="row"><h2>Dish details</h2><button type="button" class="link" data-close>Close</button></div><div id="dishBody"></div></dialog>
 <div id="toast" role="status"></div>
 <script src="script.js"></script>
 </body>

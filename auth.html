@@ -5,10 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cafe admin</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="icon" href="logo.svg">
 <link rel="stylesheet" href="style.css">
 </head>
 <body data-page="admin">
-<header class="top"><strong class="brand" id="brand"></strong><nav><a href="index.html">View menu</a><button class="btn" id="logout" hidden>Log out</button></nav></header>
+<header class="top"><span class="logo"><img src="logo.svg" alt="" width="40" height="40"><strong class="brand" id="brand"></strong></span><nav><a href="index.html">View menu</a><button class="btn" id="logout" hidden>Log out</button></nav></header>
 
 <form id="login" class="panel login">
   <h2>Staff login</h2>
@@ -32,7 +33,9 @@
   </section>
 
   <section id="tab-items" hidden>
-    <form id="itemForm" class="panel grid">
+    <div class="row"><h2>Menu</h2><button class="btn gold" data-new>Add dish</button></div>
+    <dialog id="itemBox"><div class="row"><h2>Dish</h2><button type="button" class="link" data-close>Close</button></div>
+    <form id="itemForm" class="grid">
       <input type="hidden" name="id">
       <input name="name" placeholder="Dish name" required>
       <input name="cat" placeholder="Category, e.g. Coffee" required>
@@ -44,6 +47,7 @@
       <button class="btn gold">Save dish</button>
       <button type="reset" class="btn">Clear</button>
     </form>
+    </dialog>
     <div id="items" class="cards"></div>
   </section>
 

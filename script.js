@@ -28,6 +28,16 @@ function toast(msg) {
   t.timer = setTimeout(() => t.classList.remove('show'), 2500);
 }
 
+// Popup used instead of the browser's alert and confirm boxes
+function ask(text, cancel) {
+  const d = document.createElement('dialog');
+  d.innerHTML = `<form method="dialog"><p>${esc(text)}</p><div class="row end">${cancel ? '<button class="btn" value="">Cancel</button>' : ''}<button class="btn gold" value="yes">OK</button></div></form>`;
+  document.body.append(d);
+  d.showModal();
+  return new Promise(res => d.onclose = () => { res(d.returnValue === 'yes'); d.remove(); });
+}
+document.addEventListener('click', e => e.target.closest('[data-close]')?.closest('dialog').close());
+
 const orderHead = o => `<div class="row"><h3>#${esc(o.no)}</h3><span class="pill ${esc(o.status)}">${esc(o.status)}</span></div>
   <p>${o.items.map(i => `${i.qty} × ${esc(i.name)}`).join('<br>')}</p>
   <p><b>${rs(o.total)}</b>, ${esc(o.pay)}, ${o.paid ? 'paid' : 'not paid'}</p>`;
@@ -36,7 +46,8 @@ const icon = m => esc(m.name.charAt(0).toUpperCase());
 
 /* ---------- Customer page ---------- */
 function shop() {
-  let cart = load('cart', {}), cat = 'All', coupon = false;
+  let cart = load('cart', {}), cat = 'All', coupon = false, pick = { id: '', n: 1 };
+  let favs = load('favs', []);
 
   const lines = () => Object.entries(cart)
     .map(([id, qty]) => ({ ...menu.find(m => m.id === id), qty }))
@@ -55,18 +66,21 @@ function shop() {
     $('#tagline').textContent = cfg.tagline;
     $('#openState').textContent = cfg.open ? 'Open for orders' : 'Closed right now';
 
-    const cats = ['All', ...new Set(menu.map(m => m.cat))];
+    const cats = ['All', ...(favs.length ? ['Favourites'] : []), ...new Set(menu.map(m => m.cat))];
     if (!cats.includes(cat)) cat = 'All';
     $('#cats').innerHTML = cats.map(c => `<button data-cat="${esc(c)}" class="${c === cat ? 'on' : ''}">${esc(c)}</button>`).join('');
 
     const q = $('#search').value.toLowerCase();
-    const list = menu.filter(m => (cat === 'All' || m.cat === cat) && (!$('#vegOnly').checked || m.veg) && (m.name + m.desc).toLowerCase().includes(q));
+    const list = menu.filter(m => (cat === 'All' || (cat === 'Favourites' ? favs.includes(m.id) : m.cat === cat)) && (!$('#vegOnly').checked || m.veg) && (m.name + m.desc).toLowerCase().includes(q));
+    const dir = Number($('#sort').value);
+    if (dir) list.sort((a, b) => dir * (a.price - b.price));
     $('#menu').innerHTML = [...new Set(list.map(m => m.cat))].map(c => `<h2>${esc(c)}</h2><div class="board">${list.filter(m => m.cat === c).map(m => `
       <article class="dish ${m.available ? '' : 'out'}">
         <div class="thumb">${m.img ? `<img src="${esc(m.img)}" alt="${esc(m.name)}">` : icon(m)}</div>
         <div class="info">
-          <div class="leader"><h3><i class="${m.veg ? 'veg' : 'nonveg'}" title="${m.veg ? 'Veg' : 'Non-veg'}"></i>${esc(m.name)}</h3><span></span><b>${rs(m.price)}</b></div>
+          <div class="leader"><h3><i class="${m.veg ? 'veg' : 'nonveg'}" title="${m.veg ? 'Veg' : 'Non-veg'}"></i><button class="name" data-view="${esc(m.id)}">${esc(m.name)}</button></h3><span></span><b>${rs(m.price)}</b></div>
           <p class="muted">${esc(m.desc)}</p>
+          <button class="link" data-fav="${esc(m.id)}" aria-label="Favourite">${favs.includes(m.id) ? '♥ Saved' : '♡ Save'}</button>
           ${m.best ? '<span class="pill">Bestseller</span>' : ''}
           ${cart[m.id] && m.available ? `<span class="qty"><button data-qty="${esc(m.id)}" data-d="-1" aria-label="Less">−</button><b>${cart[m.id]}</b><button data-qty="${esc(m.id)}" data-d="1" aria-label="More">+</button></span>` : `<button class="btn add" data-add="${esc(m.id)}" ${m.available ? '' : 'disabled'}>${m.available ? '+ Add' : 'Sold out'}</button>`}
         </div>
@@ -84,7 +98,14 @@ function shop() {
       .map(([k, v]) => `<div class="row"><span>${esc(k)}</span><b>${rs(v)}</b></div>`).join('');
 
     const mine = load('mine', []);
-    $('#myOrders').innerHTML = orders.filter(o => mine.includes(o.id)).map(o => `<div class="panel">${orderHead(o)}<button class="btn" data-again="${esc(o.id)}">Order again</button></div>`).join('') || '<p class="muted">Orders you place will show here with live status.</p>';
+    $('#myOrders').innerHTML = orders.filter(o => mine.includes(o.id)).map(o => `<div class="panel">${orderHead(o)}<ol class="track">${STATUS.map((s, i) => `<li class="${i <= STATUS.indexOf(o.status) ? 'done' : ''}">${s}</li>`).join('')}</ol><button class="btn" data-again="${esc(o.id)}">Order again</button></div>`).join('') || '<p class="muted">Orders you place will show here with live status.</p>';
+  }
+
+  function showDish() {
+    const m = menu.find(x => x.id === pick.id);
+    $('#dishBody').innerHTML = `${m.img ? `<img class="hero-img" src="${esc(m.img)}" alt="">` : ''}<h3>${esc(m.name)}</h3><p class="muted">${esc(m.desc)}</p><p>${m.veg ? 'Vegetarian' : 'Non-vegetarian'}, ${esc(m.cat)}</p>
+      <div class="row"><span class="qty"><button data-pick="-1" aria-label="Less">−</button><b>${pick.n}</b><button data-pick="1" aria-label="More">+</button></span></div>
+      <button class="btn gold wide" data-addn ${m.available ? '' : 'disabled'}>${m.available ? `Add to cart, ${rs(m.price * pick.n)}` : 'Sold out'}</button>`;
   }
 
   const change = (id, d) => {
@@ -97,12 +118,17 @@ function shop() {
     const d = e.target.closest('button')?.dataset;
     if (!d) return;
     if (d.cat) cat = d.cat;
+    if (d.view) { pick = { id: d.view, n: 1 }; showDish(); $('#dishBox').showModal(); }
+    if (d.pick) { pick.n = Math.max(1, pick.n + Number(d.pick)); showDish(); }
+    if ('addn' in d) { change(pick.id, pick.n); $('#dishBox').close(); toast('Added to cart'); }
+    if (d.fav) { favs = favs.includes(d.fav) ? favs.filter(x => x !== d.fav) : [...favs, d.fav]; save('favs', favs); }
     if (d.add) { change(d.add, 1); toast('Added to cart'); }
     if (d.qty) change(d.qty, Number(d.d));
-    if (d.again) { orders.find(o => o.id === d.again).items.forEach(i => change(i.id, i.qty)); $('#cart').showModal(); }
+    if (d.again) { orders.find(o => o.id === d.again).items.forEach(i => change(i.id, i.qty)); $('#ordersBox').close(); $('#cart').showModal(); }
     render();
   });
-  $('#search').oninput = $('#vegOnly').onchange = render;
+  $('#search').oninput = $('#vegOnly').onchange = $('#sort').onchange = render;
+  $('#openOrders').onclick = () => $('#ordersBox').showModal();
   $('#openCart').onclick = $('#bar').onclick = () => $('#cart').showModal();
   $('#type').onchange = e => $('#tableBox').hidden = e.target.value !== 'Dine in';
   $('#checkout').onreset = () => $('#tableBox').hidden = false;
@@ -110,19 +136,19 @@ function shop() {
   $('#applyCoupon').onclick = () => {
     coupon = $('#coupon').value.trim().toUpperCase() === cfg.code.toUpperCase() && !!cfg.code;
     render();
-    alert(coupon ? `${cfg.off}% discount applied` : 'That coupon code is not valid');
+    ask(coupon ? `${cfg.off}% discount applied` : 'That coupon code is not valid');
   };
 
-  $('#checkout').onsubmit = e => {
+  $('#checkout').onsubmit = async e => {
     e.preventDefault();
     cfg = load('cfg', cfg);
     orders = load('orders', []);
-    if (!cfg.open) return alert('The cafe is not accepting orders right now.');
-    if (!lines().length) return alert('Add at least one dish first.');
+    if (!cfg.open) return ask('The cafe is not accepting orders right now.');
+    if (!lines().length) return ask('Add at least one dish first.');
     const f = Object.fromEntries(new FormData(e.target));
-    if (f.type === 'Dine in' && !f.table.trim()) return alert('Enter your table number.');
+    if (f.type === 'Dine in' && !f.table.trim()) return ask('Enter your table number.');
     const { total } = bill();
-    if (f.pay === 'Online' && !confirm(`Demo payment: simulate paying ${rs(total)}?`)) return;
+    if (f.pay === 'Online' && !await ask(`Demo payment: simulate paying ${rs(total)}?`, true)) return;
     const order = { ...f, id: String(Date.now()), no: 101 + orders.length, date: new Date().toISOString(), items: lines().map(({ id, name, qty, price }) => ({ id, name, qty, price })), total, paid: f.pay === 'Online', status: 'New' };
     orders.unshift(order);
     save('orders', orders);
@@ -133,7 +159,7 @@ function shop() {
     e.target.reset();
     $('#cart').close();
     render();
-    toast(`Order #${order.no} placed`);
+    ask(`Order #${order.no} placed. Follow its progress under My orders.`);
   };
   return render;
 }
@@ -178,13 +204,14 @@ function admin() {
   };
   $('#logout').onclick = () => { sessionStorage.removeItem('cafe_admin'); render(); };
 
-  document.addEventListener('click', e => {
+  document.addEventListener('click', async e => {
     const d = e.target.closest('button')?.dataset;
     if (!d || !signedIn()) return;
     if (d.tab) {
       document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === d.tab));
       ['orders', 'items', 'settings'].forEach(t => $('#tab-' + t).hidden = t !== d.tab);
     }
+    if ('new' in d) { form.reset(); $('#itemBox').showModal(); }
     const id = d.next || d.paid;
     if (id) {
       orders = load('orders', []);
@@ -198,10 +225,10 @@ function admin() {
         if (!el.name) continue;
         if (el.type === 'checkbox') el.checked = m[el.name]; else el.value = m[el.name];
       }
-      form.scrollIntoView();
+      $('#itemBox').showModal();
     }
     if (d.stock) { const m = menu.find(x => x.id === d.stock); m.available = !m.available; save('menu', menu); }
-    if (d.del && confirm('Delete this dish?')) { menu = menu.filter(m => m.id !== d.del); save('menu', menu); }
+    if (d.del && await ask('Delete this dish?', true)) { menu = menu.filter(m => m.id !== d.del); save('menu', menu); }
     render();
   });
 
@@ -214,6 +241,7 @@ function admin() {
     save('menu', menu);
     form.reset();
     form.elements.id.value = '';
+    $('#itemBox').close();
     render();
     toast('Dish saved');
   };
@@ -248,6 +276,8 @@ render();
 window.addEventListener('storage', () => {
   cfg = load('cfg', cfg);
   menu = load('menu', menu);
+  const before = orders.length;
   orders = load('orders', orders);
   render();
+  if (document.body.dataset.page === 'admin' && orders.length > before) toast('New order received');
 });
