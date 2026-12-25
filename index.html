@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Order online</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Figtree:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="shop">
+<header class="top">
+  <strong class="brand" id="brand"></strong>
+  <nav><a href="#track">My orders</a><a href="auth.html">Staff login</a><button class="btn gold" id="openCart">Cart (<span id="count">0</span>)</button></nav>
+</header>
+<section class="hero">
+  <h1 id="heroName"></h1>
+  <p id="tagline"></p>
+  <p id="openState" class="pill"></p>
+</section>
+<main class="wrap">
+  <div class="tools">
+    <input id="search" type="search" placeholder="Search dishes" aria-label="Search dishes">
+    <label class="check"><input type="checkbox" id="vegOnly"> Veg only</label>
+  </div>
+  <div id="cats" class="chips"></div>
+  <div id="menu"></div>
+  <h2 id="track">My orders</h2>
+  <div id="myOrders" class="cards"></div>
+</main>
+
+<dialog id="cart" class="receipt">
+  <div class="row"><h2>Your order</h2><button class="link" id="closeCart">Close</button></div>
+  <div id="lines"></div>
+  <form id="checkout">
+    <div class="row"><input id="coupon" placeholder="Coupon code" aria-label="Coupon code"><button type="button" class="btn" id="applyCoupon">Apply</button></div>
+    <div id="totals"></div>
+    <input name="name" placeholder="Your name" required>
+    <input name="phone" placeholder="10-digit mobile number" pattern="[0-9]{10}" required>
+    <select name="type"><option>Dine in</option><option>Takeaway</option></select>
+    <input name="table" placeholder="Table number (for dine in)">
+    <textarea name="note" placeholder="Cooking notes, e.g. less sugar"></textarea>
+    <label class="check"><input type="radio" name="pay" value="Cash" checked> Pay cash at counter</label>
+    <label class="check"><input type="radio" name="pay" value="Online"> Pay online (demo, no money is taken)</label>
+    <button class="btn gold wide">Place order</button>
+  </form>
+</dialog>
+<div id="toast" role="status"></div>
+<script src="script.js"></script>
+</body>
+</html>

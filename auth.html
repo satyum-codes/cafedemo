@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cafe admin</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Figtree:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="admin">
+<header class="top"><strong class="brand" id="brand"></strong><nav><a href="index.html">View menu</a><button class="btn" id="logout" hidden>Log out</button></nav></header>
+
+<form id="login" class="panel login">
+  <h2>Staff login</h2>
+  <input name="user" placeholder="Username" required>
+  <input name="pass" type="password" placeholder="Password" required>
+  <button class="btn gold wide">Log in</button>
+  <p class="muted">Demo login: admin / cafe123</p>
+</form>
+
+<main class="wrap" id="portal" hidden>
+  <div class="chips" id="tabs">
+    <button data-tab="orders" class="on">Orders</button>
+    <button data-tab="items">Menu</button>
+    <button data-tab="settings">Settings</button>
+  </div>
+
+  <section id="tab-orders">
+    <div class="stats" id="stats"></div>
+    <div class="row"><h2>Orders</h2><button class="btn" id="export">Download CSV</button></div>
+    <div id="orders" class="cards"></div>
+  </section>
+
+  <section id="tab-items" hidden>
+    <form id="itemForm" class="panel grid">
+      <input type="hidden" name="id">
+      <input name="name" placeholder="Dish name" required>
+      <input name="cat" placeholder="Category, e.g. Coffee" required>
+      <input name="price" type="number" min="1" placeholder="Price (₹)" required>
+      <input name="img" type="url" placeholder="Photo link (optional)">
+      <textarea name="desc" placeholder="Description" required></textarea>
+      <label class="check"><input type="checkbox" name="veg" checked> Vegetarian</label>
+      <label class="check"><input type="checkbox" name="best"> Bestseller</label>
+      <button class="btn gold">Save dish</button>
+      <button type="reset" class="btn">Clear</button>
+    </form>
+    <div id="items" class="cards"></div>
+  </section>
+
+  <section id="tab-settings" hidden>
+    <form id="settings" class="panel grid">
+      <label>Cafe name<input name="name" required></label>
+      <label>Tagline<input name="tagline"></label>
+      <label>GST %<input name="tax" type="number" min="0" step="0.5"></label>
+      <label>Coupon code<input name="code"></label>
+      <label>Coupon discount %<input name="off" type="number" min="0" max="100"></label>
+      <label class="check"><input type="checkbox" name="open"> Accepting orders</label>
+      <button class="btn gold">Save settings</button>
+    </form>
+  </section>
+</main>
+<div id="toast" role="status"></div>
+<script src="script.js"></script>
+</body>
+</html>
