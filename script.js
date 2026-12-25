@@ -32,7 +32,7 @@ const orderHead = o => `<div class="row"><h3>#${esc(o.no)}</h3><span class="pill
   <p>${o.items.map(i => `${i.qty} × ${esc(i.name)}`).join('<br>')}</p>
   <p><b>${rs(o.total)}</b>, ${esc(o.pay)}, ${o.paid ? 'paid' : 'not paid'}</p>`;
 
-const icon = m => ({ coffee: '☕', tea: '🍵', snacks: '🥪', desserts: '🍰', drinks: '🥤', meals: '🍛', pizza: '🍕', burgers: '🍔' })[m.cat.toLowerCase()] || '🍽️';
+const icon = m => esc(m.name.charAt(0).toUpperCase());
 
 /* ---------- Customer page ---------- */
 function shop() {
@@ -76,7 +76,7 @@ function shop() {
     $('#count').textContent = lines().reduce((s, l) => s + l.qty, 0);
     const n = lines().reduce((s, l) => s + l.qty, 0);
     $('#bar').hidden = !n;
-    $('#barText').textContent = `🛒 ${n} item${n > 1 ? 's' : ''}, ${rs(b.total)}`;
+    $('#barText').textContent = `${n} item${n > 1 ? 's' : ''}, ${rs(b.total)}`;
     $('#place').disabled = !n || !cfg.open;
     $('#lines').innerHTML = lines().map(l => `<div class="row"><span>${esc(l.name)}</span><span class="qty">
       <button data-qty="${esc(l.id)}" data-d="-1" aria-label="Less">−</button>${l.qty}<button data-qty="${esc(l.id)}" data-d="1" aria-label="More">+</button></span><b>${rs(l.price * l.qty)}</b></div>`).join('') || '<p class="muted">Your cart is empty. Add a dish from the menu.</p>';

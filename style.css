@@ -1,9 +1,9 @@
-:root{--green:#2f7d6d;--gold:#ffc75f;--paper:#fff9fb;--ink:#35283f;--berry:#c2416b;--line:#f1e3ea;--mint:#dff5ec}
+:root{--green:#1f4d3f;--gold:#b7791f;--paper:#f7f8f7;--ink:#17201c;--berry:#a32d3f;--line:#e2e6e3;--mint:#eef2f0}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html{scroll-behavior:smooth;scroll-padding-top:80px}
-body{margin:0;font:16px/1.5 Nunito,system-ui,sans-serif;background:var(--paper);color:var(--ink)}
-h1,h2,h3,.brand,.big{font-family:'Baloo 2',system-ui,sans-serif;line-height:1.2;margin:0}
+body{margin:0;font:16px/1.5 Inter,system-ui,sans-serif;background:var(--paper);color:var(--ink)}
+h1,h2,h3,.brand,.big{font-family:Inter,system-ui,sans-serif;line-height:1.2;margin:0}
 h1{font-size:clamp(2.3rem,8vw,4rem);font-weight:800}
 h2{margin:32px 0 14px}
 h3{font-size:1.15rem}
@@ -20,11 +20,11 @@ nav{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
 input,select,textarea{width:100%;font:inherit;padding:12px 16px;border:2px solid var(--line);border-radius:16px;background:#fff;color:var(--ink)}
 input[type=checkbox],input[type=radio]{width:20px;height:20px;accent-color:var(--green)}
 label{font-weight:800;font-size:.95rem}
-.btn,.chips button,.qty button{font:800 .95rem Nunito,sans-serif;padding:10px 18px;border:2px solid var(--mint);border-radius:99px;background:var(--mint);color:#1e5c50;cursor:pointer}
+.btn,.chips button,.qty button{font:800 .95rem Inter,sans-serif;padding:10px 18px;border:2px solid var(--mint);border-radius:99px;background:var(--mint);color:#1e5c50;cursor:pointer}
 .gold{background:var(--gold);border-color:var(--gold);color:var(--ink)}
 .btn:disabled{opacity:.45;cursor:not-allowed}
 .wide{width:100%;padding:14px;font-size:1.1rem}
-.link{border:0;background:none;color:var(--berry);font:800 .95rem Nunito,sans-serif;cursor:pointer}
+.link{border:0;background:none;color:var(--berry);font:800 .95rem Inter,sans-serif;cursor:pointer}
 :focus-visible{outline:3px solid var(--berry);outline-offset:2px}
 .tools{display:flex;gap:16px;align-items:center}
 .check{display:flex;gap:8px;align-items:center}
@@ -56,10 +56,31 @@ dialog::backdrop{background:rgba(53,40,63,.5)}
 #checkout{display:grid;gap:12px;margin-top:14px;border-top:2px dashed var(--line);padding-top:12px}
 .qty{display:flex;gap:10px;align-items:center;margin-left:auto}
 .qty button{padding:4px 14px}
-.bar{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);width:min(440px,92%);display:flex;justify-content:space-between;padding:16px 24px;border:0;border-radius:99px;background:var(--green);color:#fff;font:800 1rem Nunito,sans-serif;box-shadow:0 8px 24px #2f7d6d55;cursor:pointer}
+.bar{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);width:min(440px,92%);display:flex;justify-content:space-between;padding:16px 24px;border:0;border-radius:99px;background:var(--green);color:#fff;font:800 1rem Inter,sans-serif;box-shadow:0 8px 24px #2f7d6d55;cursor:pointer}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:14px 0 20px;align-items:end}
 .login{max-width:360px;margin:60px auto;display:grid;gap:12px;text-align:center}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px}
 .big{display:block;font-size:2rem;color:var(--green)}
 #toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 20px;border-radius:99px;opacity:0;pointer-events:none;transition:opacity .2s}
 #toast.show{opacity:1}
+
+/* Professional finish */
+h1{font-size:clamp(1.9rem,5vw,3rem);font-weight:700;letter-spacing:-.02em}
+h2{font-size:1.35rem;font-weight:700}
+h3{font-size:1.02rem;font-weight:600}
+a,label{font-weight:600}
+.hero{margin:0;border-radius:0;text-align:left;padding:44px 5%;background:var(--green);color:#fff}
+.hero p{margin:8px 0}
+.hero .pill{color:var(--ink)}
+.steps{justify-content:flex-start;gap:24px}
+.steps li{background:none;padding:0;font-weight:500}
+.steps b{background:#ffffff26;font-weight:600}
+.btn,.chips button,.qty button{border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--ink);font-weight:600}
+.btn.add,.btn.gold,.chips .on,.bar{background:var(--green);border-color:var(--green);color:#fff}
+.dish,.panel{border-width:1px;border-radius:12px}
+.thumb{border-radius:8px;background:var(--mint);color:var(--green);font-size:1.8rem;font-weight:600}
+input,select,textarea{border-width:1px;border-radius:8px}
+.pill{border-radius:6px;font-weight:600}
+.receipt{border-radius:0}
+.bar{border-radius:10px;box-shadow:0 6px 20px #0003}
+#toast{border-radius:8px}

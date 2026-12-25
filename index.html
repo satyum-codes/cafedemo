@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Order online</title>
-<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body data-page="shop">
 <header class="top">
   <strong class="brand" id="brand"></strong>
-  <nav><a href="#track">📦 My orders</a><a href="auth.html">👩‍🍳 Staff</a><button class="btn gold" id="openCart">🛒 Cart (<span id="count">0</span>)</button></nav>
+  <nav><a href="#track">My orders</a><a href="auth.html">Staff</a><button class="btn gold" id="openCart">Cart (<span id="count">0</span>)</button></nav>
 </header>
 <section class="hero">
   <h1 id="heroName"></h1>
@@ -20,7 +20,7 @@
 </section>
 <main class="wrap">
   <div class="tools">
-    <input id="search" type="search" placeholder="🔍 Search coffee, sandwich..." aria-label="Search dishes">
+    <input id="search" type="search" placeholder="Search coffee, sandwich..." aria-label="Search dishes">
     <label class="check"><input type="checkbox" id="vegOnly"> Veg only</label>
   </div>
   <div id="cats" class="chips"></div>
@@ -40,8 +40,8 @@
     <label>Where will you eat?<select name="type" id="type"><option>Dine in</option><option>Takeaway</option></select></label>
     <label id="tableBox">Table number<input name="table"></label>
     <textarea name="note" placeholder="Cooking notes, e.g. less sugar"></textarea>
-    <label class="check"><input type="radio" name="pay" value="Cash" checked> 💵 Cash at the counter</label>
-    <label class="check"><input type="radio" name="pay" value="Online"> 📱 Online (demo, no money is taken)</label>
+    <label class="check"><input type="radio" name="pay" value="Cash" checked> Cash at the counter</label>
+    <label class="check"><input type="radio" name="pay" value="Online"> Online (demo, no money is taken)</label>
     <button class="btn gold wide" id="place">Place order</button>
   </form>
 </dialog>
