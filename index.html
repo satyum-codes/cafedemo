@@ -3,82 +3,107 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#17251f">
-  <title>Juniper Café — Order Online</title>
+  <meta name="theme-color" content="#f7f6f1">
+  <title>Juniper — Coffee, Kitchen & Good Days</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
-<body class="storefront">
-  <header class="site-header">
-    <a class="brand" href="#"><span class="brand-mark">J</span><span><b>juniper</b><small>COFFEE · KITCHEN</small></span></a>
-    <nav class="desktop-nav"><a href="#menu">Menu</a><a href="#about">Our café</a><a href="#contact">Contact</a></nav>
-    <div class="header-actions"><a class="admin-link" href="auth.html">Admin portal ↗</a><button class="cart-trigger" id="openCart">Your order <span id="cartCount">0</span></button></div>
+<body>
+  <div class="announcement"><span>✦</span> A little treat for your day — free delivery on orders above ₹499 <span>✦</span></div>
+  <header class="header">
+    <a class="brand" href="#home" aria-label="Juniper home">
+      <span class="brand-icon">j.</span><span class="brand-name">juniper<small>COFFEE · KITCHEN</small></span>
+    </a>
+    <nav class="nav" id="mainNav">
+      <a class="nav-link active" href="#home">Home</a>
+      <a class="nav-link" href="#menu">Our menu</a>
+      <a class="nav-link" href="#story">Our story</a>
+      <a class="nav-link" href="#visit">Find us</a>
+    </nav>
+    <div class="header-actions">
+      <button class="icon-btn search-toggle" id="searchToggle" aria-label="Search menu"><svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg></button>
+      <button class="cart-button" id="openCart"><svg viewBox="0 0 24 24"><path d="M3 4h2l2.1 11.2a2 2 0 0 0 2 1.6h8.8a2 2 0 0 0 1.9-1.4L22 8H6"/><circle cx="10" cy="21" r="1"/><circle cx="18" cy="21" r="1"/></svg><span>Your bag</span><b id="cartCount">0</b></button>
+      <button class="mobile-menu icon-btn" id="mobileMenu" aria-label="Open navigation">☰</button>
+    </div>
   </header>
 
-  <main>
+  <main id="home">
     <section class="hero">
-      <div class="hero-copy">
-        <span class="eyebrow"><i></i> FRESHLY MADE, EVERY DAY</span>
-        <h1>Your little<br><em>pause</em> in the day.</h1>
-        <p>Good coffee, thoughtful food, and a table waiting for you. Order your favourites for pickup.</p>
-        <a class="button button-light" href="#menu">Explore the menu <span>↘</span></a>
-        <div class="hero-meta"><span>✦ Locally loved</span><span>✦ Made to order</span></div>
+      <div class="hero-content">
+        <div class="pill-label"><span class="pulse"></span> YOUR NEIGHBOURHOOD HAPPY PLACE</div>
+        <h1>Good food.<br><em>Better</em> moods.</h1>
+        <p class="hero-desc">Slow mornings, fresh coffee, and little bites that make your day. Find your favourite, made fresh just for you.</p>
+        <div class="hero-buttons"><a href="#menu" class="primary-btn">Explore the menu <span>↗</span></a><a href="#story" class="secondary-link">A little about us <span>→</span></a></div>
+        <div class="hero-trust"><div class="avatar-stack"><i>☕</i><i>🥐</i><i>🍰</i></div><div><strong>Made fresh, always</strong><small>Good ingredients. Happy people.</small></div></div>
       </div>
-      <div class="hero-visual">
-        <img src="https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=1200&q=85" alt="Coffee and café table">
-        <div class="photo-note"><span>☕</span><div><b>A good day starts here</b><small>Open today · 9:00 AM – 9:00 PM</small></div></div>
+      <div class="hero-art">
+        <div class="hero-photo-main"><img src="https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=1200&q=88" alt="Fresh coffee on a café table"></div>
+        <div class="hero-photo-small"><img src="https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=500&q=85" alt="Freshly baked pastry"></div>
+        <div class="floating-note"><span class="note-icon">✳</span><div><b>A fresh start</b><small>One sip at a time</small></div></div>
+        <div class="hero-sticker">BREWED<br>WITH LOVE <span>♥</span></div>
       </div>
-      <div class="hero-index">01 <span>/</span> 03</div>
+      <div class="hero-bottom-note"><span>SCROLL TO EXPLORE</span><i></i></div>
     </section>
 
-    <section class="menu-section section-wrap" id="menu">
-      <div class="section-heading">
-        <div><span class="eyebrow">A LITTLE SOMETHING FOR EVERY MOOD</span><h2>Made with <em>care.</em></h2></div>
-        <p>From the first sip to the last bite, find something you'll love.</p>
+    <section class="menu-section section" id="menu">
+      <div class="section-top">
+        <div><div class="eyebrow">THE GOOD STUFF</div><h2>A menu for <em>every mood.</em></h2></div>
+        <p>Little pick-me-ups, big comfort, and everything in between. Made with love, served with a smile.</p>
       </div>
-      <div class="menu-toolbar"><div class="category-tabs" id="categoryTabs"></div><label class="search-box">⌕ <input id="menuSearch" type="search" placeholder="Find something delicious..."></label></div>
-      <div class="menu-grid" id="menuGrid"></div>
+      <div class="menu-tools">
+        <div class="categories" id="categoryTabs" aria-label="Menu categories"></div>
+        <label class="search-field" id="searchField"><svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg><input type="search" id="menuSearch" placeholder="Search your cravings..." autocomplete="off"><button id="clearSearch" aria-label="Clear search">×</button></label>
+      </div>
+      <div class="menu-grid" id="menuGrid" aria-live="polite"></div>
+      <div class="menu-footer"><span id="menuCount">Showing our favourites</span><button class="view-all-btn" id="viewAll">Show all items <span>↓</span></button></div>
     </section>
 
-    <section class="promo-band" id="about"><div class="promo-symbol">✳</div><div><span class="eyebrow">A PLACE TO SLOW DOWN</span><h2>Not just coffee.<br><em>A little feeling.</em></h2></div><p>We believe the best moments happen around a table. Come as you are — we'll take care of the rest.</p></section>
+    <section class="feature-strip">
+      <div class="feature"><span class="feature-icon">✿</span><div><b>Freshly made</b><small>Prepared with care, every time.</small></div></div>
+      <div class="feature"><span class="feature-icon">♡</span><div><b>Feel-good ingredients</b><small>Thoughtful food, happy bites.</small></div></div>
+      <div class="feature"><span class="feature-icon">⌁</span><div><b>Easy ordering</b><small>Your favourites, just a few taps away.</small></div></div>
+    </section>
 
-    <section class="info-section section-wrap" id="contact">
-      <div><span class="eyebrow">COME SAY HELLO</span><h2>Your table<br>is <em>waiting.</em></h2></div>
-      <div class="info-detail"><b>Visit us</b><p>24 Garden Lane, City Centre<br>Open daily · 9 AM – 9 PM</p></div>
-      <div class="info-detail"><b>Get in touch</b><p>hello@junipercafe.example<br>+91 98765 43210</p></div>
+    <section class="story-section section" id="story">
+      <div class="story-image"><img src="https://images.unsplash.com/photo-1445116572660-236099ec97a0?auto=format&fit=crop&w=1100&q=85" alt="Warm and welcoming café interior"><span class="image-caption">A CORNER TO CALL YOURS</span></div>
+      <div class="story-copy"><div class="eyebrow">MORE THAN A COFFEE STOP</div><h2>Come for a sip.<br><em>Stay for the feeling.</em></h2><p>We made Juniper for the in-between moments. The catch-ups that turn into hours, the quiet corners, the first coffee of the day. A welcoming little space with good things on the menu and room for everyone.</p><a class="underlined-link" href="#visit">Come say hello <span>↗</span></a><div class="story-sign">the juniper team <span>♡</span></div></div>
+    </section>
+
+    <section class="visit-section" id="visit">
+      <div class="visit-inner"><div><div class="eyebrow light">YOUR SPOT IS WAITING</div><h2>Make today<br>a little <em>lovelier.</em></h2><p>Drop by for your usual, or try something new. We’ll save you a seat.</p></div><div class="visit-card"><span class="visit-icon">⌂</span><b>Find our little corner</b><p>24 Garden Lane, City Centre<br>Open every day · 9 AM – 9 PM</p><a href="https://maps.google.com/?q=24+Garden+Lane+City+Centre" target="_blank" rel="noopener">Get directions ↗</a></div></div>
     </section>
   </main>
 
-  <footer class="site-footer"><a class="brand brand-footer" href="#"><span class="brand-mark">J</span><span><b>juniper</b><small>COFFEE · KITCHEN</small></span></a><span>Made for good moments. © 2026 Juniper Café</span><a href="auth.html">Manage your café ↗</a></footer>
+  <footer class="footer"><a class="brand footer-brand" href="#home"><span class="brand-icon">j.</span><span class="brand-name">juniper<small>COFFEE · KITCHEN</small></span></a><span>Made for good moments. © <span id="year"></span> Juniper Café</span><div><a href="#menu">Menu</a><a href="#visit">Visit us</a><a href="mailto:hello@junipercafe.example">Contact</a></div></footer>
 
-  <div class="drawer-backdrop" id="drawerBackdrop"></div>
-  <aside class="cart-drawer" id="cartDrawer" aria-label="Shopping cart">
-    <div class="drawer-head"><div><span class="eyebrow">YOUR SELECTION</span><h2>Your order</h2></div><button class="icon-button" id="closeCart" aria-label="Close cart">×</button></div>
+  <div class="overlay" id="overlay"></div>
+  <aside class="cart-drawer" id="cartDrawer" aria-label="Your shopping bag" aria-hidden="true">
+    <div class="drawer-header"><div><span class="eyebrow">THE GOOD STUFF YOU PICKED</span><h2>Your bag <span id="drawerCount">(0)</span></h2></div><button class="close-btn" id="closeCart" aria-label="Close bag">×</button></div>
+    <div class="cart-progress"><span id="deliveryMessage">Add items worth ₹499 for free delivery</span><div class="progress-track"><i id="deliveryProgress"></i></div></div>
     <div class="cart-items" id="cartItems"></div>
-    <div class="cart-bottom">
-      <div class="bill-line"><span>Subtotal</span><b id="subtotal">₹0</b></div><div class="bill-line muted"><span>Taxes & charges (5%)</span><span id="taxes">₹0</span></div><div class="bill-line total"><span>Total</span><b id="total">₹0</b></div>
-      <button class="button button-dark full-width" id="checkoutButton">Continue to checkout <span>→</span></button><small class="secure-note">Secure checkout · Demo prototype</small>
-    </div>
+    <div class="cart-bottom"><div class="bill-line"><span>Subtotal</span><b id="subtotal">₹0</b></div><div class="bill-line"><span>Delivery</span><b id="deliveryFee">₹40</b></div><div class="bill-line"><span>Taxes (5%)</span><b id="taxes">₹0</b></div><div class="bill-line grand-total"><span>Total</span><b id="total">₹0</b></div><button class="primary-btn checkout-btn" id="checkoutButton">Continue to checkout <span>→</span></button><small class="checkout-hint">🔒 Easy checkout · Payment on your choice</small></div>
   </aside>
 
-  <div class="modal-backdrop" id="checkoutModal">
-    <div class="checkout-modal">
-      <button class="icon-button modal-close" id="closeCheckout">×</button>
-      <span class="eyebrow">ALMOST THERE</span><h2>Complete your<br><em>order.</em></h2>
+  <div class="modal" id="checkoutModal" role="dialog" aria-modal="true" aria-labelledby="checkoutTitle">
+    <div class="modal-card checkout-card"><button class="close-btn modal-x" id="closeCheckout" aria-label="Close checkout">×</button><div class="eyebrow">JUST A FEW DETAILS</div><h2 id="checkoutTitle">Let's make it <em>yours.</em></h2><p class="modal-subtitle">Where should we send your delicious order?</p>
       <form id="checkoutForm">
-        <label>Your name<input required name="customer" placeholder="e.g. Aanya Sharma"></label>
-        <label>Phone number<input required name="phone" inputmode="tel" placeholder="+91"></label>
-        <label>Order type<select name="orderType"><option>Pickup</option><option>Dine-in</option></select></label>
-        <label>Payment method<select name="payment"><option value="Cash">Cash on pickup</option><option value="Online">Online payment (demo)</option></select></label>
-        <label>Special instructions<textarea name="notes" rows="2" placeholder="Any allergies or requests?"></textarea></label>
-        <button class="button button-dark full-width" type="submit">Place demo order · <span id="checkoutTotal">₹0</span></button>
-        <small class="secure-note">No real payment is collected in this prototype.</small>
+        <div class="form-grid"><label>Your name<input name="customer" required placeholder="Your full name" autocomplete="name"></label><label>Phone number<input name="phone" required type="tel" pattern="[0-9+() -]{8,16}" placeholder="+91 98765 43210" autocomplete="tel"></label></div>
+        <label>How would you like it?<select name="orderType" id="orderType"><option value="Pickup">Pickup from café</option><option value="Dine-in">Dine-in</option><option value="Delivery">Home delivery</option></select></label>
+        <label id="addressLabel" class="hidden">Delivery address<textarea name="address" rows="2" placeholder="House / street / area"></textarea></label>
+        <label>Payment method<select name="payment"><option value="Cash">Cash (pay at café)</option><option value="UPI">UPI / online payment (demo)</option></select></label>
+        <label>Anything we should know? <span class="optional">(optional)</span><textarea name="notes" rows="2" placeholder="Allergies, less sugar, extra napkins..."></textarea></label>
+        <div class="checkout-summary"><span>Order total</span><b id="checkoutTotal">₹0</b></div>
+        <button class="primary-btn submit-order" type="submit">Place my order <span>↗</span></button><small class="demo-disclaimer">Prototype checkout — no real payment will be collected.</small>
       </form>
     </div>
   </div>
-  <div class="toast" id="toast"></div>
+
+  <div class="modal" id="successModal" role="dialog" aria-modal="true">
+    <div class="modal-card success-card"><div class="success-mark">✓</div><div class="eyebrow">THAT'S A GOOD CHOICE</div><h2>Order <em>placed!</em></h2><p id="successMessage">We've got your order.</p><div class="success-order-id" id="successOrderId"></div><button class="primary-btn" id="doneButton">Lovely, thanks! <span>♡</span></button></div>
+  </div>
+  <div class="toast" id="toast" role="status"></div>
   <script src="script.js"></script>
 </body>
 </html>
