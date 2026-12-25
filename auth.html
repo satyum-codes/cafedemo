@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Juniper Café — Admin Portal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="admin-body">
+  <div class="admin-shell">
+    <aside class="admin-sidebar">
+      <a class="brand" href="index.html"><span class="brand-mark">J</span><span><b>juniper</b><small>CAFÉ MANAGER</small></span></a>
+      <div class="sidebar-label">WORKSPACE</div>
+      <button class="side-link active" data-panel="overview">▦ <span>Overview</span></button>
+      <button class="side-link" data-panel="menuManager">☷ <span>Menu management</span></button>
+      <button class="side-link" data-panel="ordersPanel">▤ <span>Orders</span><i id="pendingBadge">0</i></button>
+      <button class="side-link" data-panel="settingsPanel">⚙ <span>Café settings</span></button>
+      <div class="sidebar-bottom"><div class="profile-mini"><div class="avatar">JC</div><div><b>Juniper Café</b><small>Administrator</small></div></div><a href="index.html" class="store-link">↗ View storefront</a><button id="logoutButton" class="logout-link">Log out</button></div>
+    </aside>
+    <main class="admin-main">
+      <header class="admin-topbar"><div><span class="eyebrow">MONDAY, YOUR BUSINESS AT A GLANCE</span><h1 id="pageTitle">Overview</h1></div><div class="topbar-right"><span class="status-dot">● Store is live</span><div class="avatar">JC</div></div></header>
+
+      <section class="admin-panel active" id="overview">
+        <div class="welcome-banner"><div><span class="eyebrow">YOUR DAILY SNAPSHOT</span><h2>Good things are<br><em>brewing.</em></h2><p>Here's what's happening at your café today.</p></div><div class="welcome-art">☕</div></div>
+        <div class="stats-grid"><article class="stat-card"><span>Total orders</span><b id="statOrders">0</b><small>All demo orders</small></article><article class="stat-card"><span>Menu items</span><b id="statItems">0</b><small>Currently listed</small></article><article class="stat-card"><span>Revenue</span><b id="statRevenue">₹0</b><small>From placed orders</small></article><article class="stat-card"><span>Pending orders</span><b id="statPending">0</b><small>Need your attention</small></article></div>
+        <div class="admin-card"><div class="card-heading"><div><span class="eyebrow">LATEST ACTIVITY</span><h3>Recent orders</h3></div><button class="text-button" data-goto="ordersPanel">View all →</button></div><div id="recentOrders"></div></div>
+      </section>
+
+      <section class="admin-panel" id="menuManager">
+        <div class="panel-intro"><div><span class="eyebrow">YOUR FOOD, YOUR STORY</span><h2>Menu <em>management.</em></h2><p>Add dishes, update details, and decide what's available today.</p></div><button class="button button-dark" id="addItemButton">＋ Add menu item</button></div>
+        <div class="admin-card"><div class="table-toolbar"><input id="adminMenuSearch" placeholder="Search menu items..."><span id="menuItemCount">0 items</span></div><div class="admin-menu-list" id="adminMenuList"></div></div>
+      </section>
+
+      <section class="admin-panel" id="ordersPanel">
+        <div class="panel-intro"><div><span class="eyebrow">FROM YOUR COUNTER TO THEIR TABLE</span><h2>Incoming <em>orders.</em></h2><p>Track each order and update its progress.</p></div></div>
+        <div class="order-filters"><button class="filter-chip active" data-filter="All">All</button><button class="filter-chip" data-filter="New">New</button><button class="filter-chip" data-filter="Preparing">Preparing</button><button class="filter-chip" data-filter="Ready">Ready</button><button class="filter-chip" data-filter="Completed">Completed</button></div>
+        <div class="orders-list" id="ordersList"></div>
+      </section>
+
+      <section class="admin-panel" id="settingsPanel">
+        <div class="panel-intro"><div><span class="eyebrow">MAKE IT YOURS</span><h2>Café <em>settings.</em></h2><p>Keep your public café information up to date.</p></div></div>
+        <div class="admin-card settings-card"><form id="settingsForm" class="settings-form">
+          <label>Café name<input name="cafeName" value="Juniper Café" required></label><label>Tagline<input name="tagline" value="Coffee · Kitchen"></label><label>Address<input name="address" value="24 Garden Lane, City Centre"></label><label>Contact email<input name="email" type="email" value="hello@junipercafe.example"></label><label>Phone number<input name="phone" value="+91 98765 43210"></label><label>Opening hours<input name="hours" value="9:00 AM – 9:00 PM"></label><label class="toggle-row">Accepting orders <input type="checkbox" name="accepting" checked></label><button class="button button-dark" type="submit">Save settings</button>
+        </form></div>
+        <p class="prototype-note">Prototype note: settings, menu and orders are stored in this browser using localStorage. Authentication is a demo gate, not production security.</p>
+      </section>
+    </main>
+  </div>
+
+  <div class="modal-backdrop" id="itemModal"><div class="form-modal"><button class="icon-button modal-close" id="closeItemModal">×</button><span class="eyebrow">BUILD YOUR MENU</span><h2 id="itemModalTitle">Add an <em>item.</em></h2><form id="itemForm"><input type="hidden" name="id"><label>Item name<input name="name" required placeholder="e.g. Vanilla latte"></label><div class="form-row"><label>Price (₹)<input name="price" type="number" min="1" required></label><label>Category<select name="category"><option>Coffee</option><option>Tea</option><option>Food</option><option>Dessert</option><option>Cold drinks</option></select></label></div><label>Description<textarea name="description" rows="3" required placeholder="Tell customers what makes it special..."></textarea></label><label>Image URL<input name="image" placeholder="https://..."></label><label class="toggle-row">Available for ordering <input name="available" type="checkbox" checked></label><button class="button button-dark full-width" type="submit">Save menu item</button></form></div></div>
+  <div class="toast" id="adminToast"></div>
+  <script src="script.js"></script>
+</body>
+</html>
