@@ -1,57 +1,506 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Juniper — Coffee, Kitchen & Good Days</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          colors: {
-            bg: '#F7F6F1',
-            surface: '#FFFFFF',
-            border: '#E6E6DE',
-            primary: '#294536',
-            'primary-hover': '#1D3327',
-            accent: '#A87655',
-            sage: '#E6ECE3',
-            ink: '#181A18',
-            muted: '#5F665E',
-            veg: '#1B873F',
-            egg: '#9C5A25',
-          },
-          fontFamily: {
-            sans: ['"Plus Jakarta Sans"', 'system-ui', '-apple-system', 'sans-serif'],
-            wordmark: ['"Fraunces"', 'Georgia', 'serif'],
-          },
-          boxShadow: {
-            card: '0 1px 2px rgba(24, 26, 24, 0.04)',
-            float: '0 10px 30px rgba(24, 26, 24, 0.14)',
-            sheet: '0 -8px 32px rgba(24, 26, 24, 0.16)',
-          }
-        }
-      }
-    };
-  </script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f6f5f0">
+  <title>Juniper — Table Ordering Menu</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&family=Playfair+Display:ital,wght@0,600;0,700;1,600;1,700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
-
 </head>
-<body class="bg-bg text-ink antialiased selection:bg-sage selection:text-primary">
+<body>
 
-  <!-- Main Application Shell -->
-  <div id="app" class="min-h-screen flex flex-col"></div>
+  <!-- Compact Sticky Header -->
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="#top" class="brand" aria-label="Juniper Menu Home">
+        <span class="brand-mark">j.</span>
+        <span class="brand-copy">
+          <span id="headerBrandName" class="brand-name">juniper</span>
+          <span class="brand-status">
+            <span id="headerStatusDot" class="status-dot"></span>
+            <span id="headerStatusText">Open · 9:00 AM – 9:00 PM</span>
+          </span>
+        </span>
+      </a>
 
-  <!-- Modal / Drawer Root -->
-  <div id="modal-root"></div>
+      <div class="header-actions">
+        <button id="openTableBtn" type="button" class="table-pill" aria-label="Change table or order mode">
+          <span class="icon" data-icon="qr"></span>
+          <span id="headerTableLabel">Table 04</span>
+        </button>
 
-  <!-- Toast Root -->
-  <div id="toast-root" class="fixed bottom-24 lg:bottom-6 left-1/2 -translate-x-1/2 z-[120] pointer-events-none"></div>
+        <button id="openCallBtn" type="button" class="header-btn header-btn-icon-only" aria-label="Call staff to table">
+          <span class="icon" data-icon="bell"></span>
+          <span class="header-label-desktop">Call Staff</span>
+        </button>
 
-<script src="script.js"></script>
+        <button id="openTrackerBtn" type="button" class="header-btn header-btn-icon-only" aria-label="Track orders and view bill">
+          <span class="icon" data-icon="receipt"></span>
+          <span class="header-label-desktop">Orders</span>
+          <span id="trackerBadge" class="btn-badge hidden">0</span>
+        </button>
+
+        <button id="openReserveBtn" type="button" class="header-btn header-btn-icon-only" aria-label="Reserve a table">
+          <span class="icon" data-icon="calendar"></span>
+          <span class="header-label-desktop">Reserve</span>
+        </button>
+
+        <button id="openAdminBtn" type="button" class="header-btn header-btn-icon-only" aria-label="Open staff kitchen dashboard">
+          <span class="icon" data-icon="layout"></span>
+          <span class="header-label-desktop">Staff</span>
+          <span id="staffBadge" class="btn-badge hidden">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Paused Notice Banner -->
+  <div id="pausedBanner" class="paused-banner hidden" role="status">
+    <span class="icon" data-icon="alert"></span>
+    <span>Online table ordering is currently paused. Please tap Call Staff for assistance.</span>
+  </div>
+
+  <!-- Main Workspace -->
+  <div id="top" class="app-shell">
+    <main class="main-column">
+
+      <!-- Clean Kiosk Welcome Strip -->
+      <section class="kiosk-banner" aria-label="Table ordering overview">
+        <div class="kiosk-banner-copy">
+          <span class="kiosk-eyebrow">
+            <span class="icon" data-icon="utensils"></span>
+            <span id="bannerModeLabel">Dine-in · Digital Menu</span>
+          </span>
+          <h1 id="bannerGreeting" class="kiosk-title">Order straight to Table 04</h1>
+          <p class="kiosk-sub">No paper menu needed. Browse in two columns, customize any cup or plate, and send rounds directly to the kitchen.</p>
+          <div class="kiosk-meta-row">
+            <button id="jumpCombosBtn" type="button" class="kiosk-chip">
+              <span class="icon" data-icon="tag"></span>
+              <span>Value Combos</span>
+            </button>
+            <button id="bannerCallBtn" type="button" class="kiosk-chip secondary">
+              <span class="icon" data-icon="bell"></span>
+              <span>Request Service</span>
+            </button>
+            <button id="bannerBillBtn" type="button" class="kiosk-chip secondary">
+              <span class="icon" data-icon="receipt"></span>
+              <span>Bill &amp; Split</span>
+            </button>
+          </div>
+        </div>
+        <div class="kiosk-banner-media" aria-hidden="true">
+          <img src="https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=900&q=80" alt="">
+        </div>
+      </section>
+
+      <!-- Sticky Category & Filter Bar -->
+      <div class="menu-toolbar">
+        <div id="categoryRail" class="category-rail" role="tablist" aria-label="Menu categories"></div>
+
+        <div class="controls-row">
+          <div class="search-wrap">
+            <span class="icon" data-icon="search"></span>
+            <input id="menuSearch" class="search-input" type="search" placeholder="Search coffee, sourdough, combos..." autocomplete="off" aria-label="Search menu items">
+            <button id="clearSearchBtn" type="button" class="search-clear hidden" aria-label="Clear search">
+              <span class="icon" data-icon="x"></span>
+            </button>
+          </div>
+
+          <div class="filter-group" role="group" aria-label="Dietary and bestseller filters">
+            <button type="button" class="filter-pill" data-filter="bestseller">Bestsellers</button>
+            <button type="button" class="filter-pill" data-filter="veg">Eggless / Veg</button>
+            <button type="button" class="filter-pill" data-filter="vegan">Vegan</button>
+          </div>
+
+          <select id="sortSelect" class="sort-select" aria-label="Sort menu items">
+            <option value="featured">Sort: Featured</option>
+            <option value="price-asc">Price: Low to High</option>
+            <option value="price-desc">Price: High to Low</option>
+            <option value="quick">Fastest Prep</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Two-Column Menu Sections Host -->
+      <div id="menuSections" aria-live="polite"></div>
+
+      <!-- Clean Venue Footer Strip -->
+      <footer class="menu-footer">
+        <div>
+          <strong id="footerBrandName">Juniper Coffee &amp; Kitchen</strong> ·
+          <span id="footerAddress">24 Garden Lane, City Centre</span> ·
+          <span id="footerPhone">+91 98765 43210</span>
+        </div>
+        <div class="footer-links">
+          <button id="footerReserveBtn" type="button" class="footer-link-btn">
+            <span class="icon" data-icon="calendar"></span>
+            <span>Book a Table</span>
+          </button>
+          <button id="footerAdminBtn" type="button" class="footer-link-btn">
+            <span class="icon" data-icon="layout"></span>
+            <span>Staff KDS</span>
+          </button>
+        </div>
+      </footer>
+    </main>
+
+    <!-- Desktop Persistent Bag Sidebar -->
+    <aside class="bag-sidebar" aria-label="Current order bag">
+      <div id="bagSidebarHost" class="bag-shell"></div>
+    </aside>
+  </div>
+
+  <!-- Mobile / Tablet Floating Cart Bar -->
+  <button id="mobileCartBar" type="button" class="mobile-cart-bar" aria-label="Open order bag">
+    <div class="mcb-left">
+      <span id="mcbCount" class="mcb-count tabular">0</span>
+      <div class="mcb-meta">
+        <div id="mcbTotal" class="mcb-total tabular">₹0</div>
+        <div id="mcbSub" class="mcb-sub">Incl. GST · Table 04</div>
+      </div>
+    </div>
+    <span class="mcb-cta">
+      <span>View Bag</span>
+      <span class="icon" data-icon="chevronRight"></span>
+    </span>
+  </button>
+
+  <!-- Shared Backdrop -->
+  <div id="backdrop" class="backdrop"></div>
+
+  <!-- Mobile Slide-Over Bag Drawer -->
+  <aside id="cartDrawer" class="cart-drawer" aria-hidden="true" aria-label="Order bag drawer">
+    <div id="drawerBagHost" class="bag-shell"></div>
+  </aside>
+
+  <!-- Item Customizer Modal / Mobile Bottom Sheet -->
+  <div id="customModal" class="modal-shell sheet-mobile" role="dialog" aria-modal="true" aria-labelledby="customTitle">
+    <div class="modal-card">
+      <div class="custom-hero">
+        <img id="customImage" src="" alt="">
+        <button id="closeCustomModal" type="button" class="close-btn" aria-label="Close customization">
+          <span class="icon" data-icon="x"></span>
+        </button>
+      </div>
+      <div id="customBody" class="modal-body"></div>
+      <div class="modal-foot">
+        <div class="stepper" style="flex:0 0 auto; min-width:104px; height:44px;">
+          <button id="customQtyDec" type="button" aria-label="Decrease quantity">
+            <span class="icon" data-icon="minus"></span>
+          </button>
+          <span id="customQtyVal" class="tabular">1</span>
+          <button id="customQtyInc" type="button" aria-label="Increase quantity">
+            <span class="icon" data-icon="plus"></span>
+          </button>
+        </div>
+        <button id="customConfirmBtn" type="button" class="btn-primary" style="flex:1;">
+          <span>Add to Order</span>
+          <span id="customConfirmTotal" class="tabular">₹0</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Table & Mode Selector Modal -->
+  <div id="tableModal" class="modal-shell sheet-mobile" role="dialog" aria-modal="true" aria-labelledby="tableModalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <h2 id="tableModalTitle">Select Table or Mode</h2>
+          <p>Choose your table number so the kitchen delivers straight to you.</p>
+        </div>
+        <button id="closeTableModal" type="button" class="close-btn" aria-label="Close table selector">
+          <span class="icon" data-icon="x"></span>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="opt-label"><span>Order Mode</span></div>
+        <div class="mode-switch" style="margin:0 0 16px;">
+          <button type="button" class="mode-btn" data-modal-mode="Dine-in">
+            <span class="icon" data-icon="utensils"></span>
+            <span>Dine-in</span>
+          </button>
+          <button type="button" class="mode-btn" data-modal-mode="Takeaway">
+            <span class="icon" data-icon="bag"></span>
+            <span>Takeaway</span>
+          </button>
+        </div>
+
+        <div id="tablePickerWrap">
+          <div class="opt-label"><span>Table Number</span></div>
+          <div id="tableGrid" class="table-grid"></div>
+        </div>
+
+        <div class="field">
+          <label for="guestNameInput">Your Name (optional)</label>
+          <input id="guestNameInput" type="text" placeholder="Shown on kitchen ticket &amp; order tracker">
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button id="saveTableBtn" type="button" class="btn-primary" style="width:100%;">Confirm Selection</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- One-Tap Call Staff Modal -->
+  <div id="callModal" class="modal-shell sheet-mobile" role="dialog" aria-modal="true" aria-labelledby="callModalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <h2 id="callModalTitle">Request Table Service</h2>
+          <p id="callModalSub">A team member will head to Table 04 shortly.</p>
+        </div>
+        <button id="closeCallModal" type="button" class="close-btn" aria-label="Close staff request">
+          <span class="icon" data-icon="x"></span>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div id="serviceGrid" class="service-grid"></div>
+        <div class="field" style="margin-top:14px;">
+          <label for="serviceNoteInput">Short Note (optional)</label>
+          <input id="serviceNoteInput" type="text" placeholder="e.g. Need 2 extra glasses, chilli flakes">
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button id="sendServiceBtn" type="button" class="btn-primary" style="width:100%;">Send Request to Staff</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Order Tracker, Split Bill & Printable Tax Invoice Modal -->
+  <div id="trackerModal" class="modal-shell sheet-mobile" role="dialog" aria-modal="true" aria-labelledby="trackerTitle">
+    <div class="modal-card wide">
+      <div class="modal-head">
+        <div>
+          <h2 id="trackerTitle">Table Orders &amp; Bill</h2>
+          <p id="trackerSub">Live round updates, split bill calculator, and printable invoice.</p>
+        </div>
+        <button id="closeTrackerModal" type="button" class="close-btn" aria-label="Close order tracker">
+          <span class="icon" data-icon="x"></span>
+        </button>
+      </div>
+      <div id="trackerBody" class="modal-body"></div>
+      <div class="modal-foot no-print">
+        <button id="trackerOrderMoreBtn" type="button" class="btn-secondary">Order More Items</button>
+        <button id="trackerPrintBtn" type="button" class="btn-primary">
+          <span class="icon" data-icon="printer"></span>
+          <span>Print Invoice</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Table Reservation Modal -->
+  <div id="reserveModal" class="modal-shell sheet-mobile" role="dialog" aria-modal="true" aria-labelledby="reserveTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <h2 id="reserveTitle">Reserve a Table</h2>
+          <p>Book ahead for coffee catch-ups or group seating.</p>
+        </div>
+        <button id="closeReserveModal" type="button" class="close-btn" aria-label="Close reservation">
+          <span class="icon" data-icon="x"></span>
+        </button>
+      </div>
+      <form id="reserveForm">
+        <div class="modal-body" style="display:flex; flex-direction:column; gap:12px;">
+          <div class="form-grid-2">
+            <div class="field">
+              <label for="resName">Full Name</label>
+              <input id="resName" required type="text" placeholder="Your name">
+            </div>
+            <div class="field">
+              <label for="resPhone">Phone Number</label>
+              <input id="resPhone" required type="tel" placeholder="+91 98765 43210">
+            </div>
+          </div>
+          <div class="form-grid-2">
+            <div class="field">
+              <label for="resDate">Date</label>
+              <input id="resDate" required type="date">
+            </div>
+            <div class="field">
+              <label for="resTime">Time Slot</label>
+              <select id="resTime" required>
+                <option value="9:30 AM">9:30 AM</option>
+                <option value="11:00 AM">11:00 AM</option>
+                <option value="12:30 PM">12:30 PM</option>
+                <option value="2:00 PM">2:00 PM</option>
+                <option value="4:30 PM">4:30 PM</option>
+                <option value="6:00 PM" selected>6:00 PM</option>
+                <option value="7:30 PM">7:30 PM</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-grid-2">
+            <div class="field">
+              <label for="resGuests">Guests</label>
+              <select id="resGuests">
+                <option value="1">1 guest</option>
+                <option value="2" selected>2 guests</option>
+                <option value="4">4 guests</option>
+                <option value="6">6 guests</option>
+                <option value="8">8+ guests</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="resArea">Seating Preference</label>
+              <select id="resArea">
+                <option value="Indoor Table">Indoor Table</option>
+                <option value="Window Booth">Window Booth</option>
+                <option value="Garden Courtyard">Garden Courtyard</option>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label for="resNote">Special Request (optional)</label>
+            <textarea id="resNote" placeholder="High chair, birthday note, quiet corner..."></textarea>
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn-secondary" id="cancelReserveBtn">Cancel</button>
+          <button type="submit" class="btn-primary">Confirm Booking</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Staff KDS & Café Manager Modal -->
+  <div id="adminModal" class="modal-shell" role="dialog" aria-modal="true" aria-labelledby="adminTitle">
+    <div class="modal-card admin-wide">
+      <div class="modal-head">
+        <div>
+          <h2 id="adminTitle">Staff KDS &amp; Manager</h2>
+          <p>Live kitchen tickets, table alerts, menu availability, bookings, and store settings.</p>
+        </div>
+        <div class="admin-row-actions">
+          <button id="adminLogoutBtn" type="button" class="btn-secondary hidden" style="height:34px; font-size:12px;">Sign Out</button>
+          <button id="closeAdminModal" type="button" class="close-btn" aria-label="Close staff portal">
+            <span class="icon" data-icon="x"></span>
+          </button>
+        </div>
+      </div>
+
+      <div id="adminLoginView" class="modal-body">
+        <form id="adminLoginForm" class="admin-login-box">
+          <div class="empty-icon-circle" style="margin:0 auto;">
+            <span class="icon" data-icon="lock"></span>
+          </div>
+          <div>
+            <h3>Enter Staff PIN</h3>
+            <p style="font-size:13px; color:var(--muted); margin-top:4px;">Client-side demo workspace · Default PIN is <strong>1234</strong></p>
+          </div>
+          <div class="field" style="text-align:left;">
+            <label for="adminPinInput">4-Digit PIN</label>
+            <input id="adminPinInput" type="password" inputmode="numeric" maxlength="6" placeholder="1234" required>
+          </div>
+          <p id="adminLoginErr" style="font-size:12.5px; color:var(--danger); min-height:18px;"></p>
+          <button type="submit" class="btn-primary">Unlock Dashboard</button>
+        </form>
+      </div>
+
+      <div id="adminAppView" class="hidden" style="display:flex; flex-direction:column; flex:1; min-height:0;">
+        <div id="adminTabs" class="admin-tabs" role="tablist">
+          <button type="button" class="admin-tab active" data-admin-tab="kds">Kitchen (KDS)</button>
+          <button type="button" class="admin-tab" data-admin-tab="alerts">Service Alerts</button>
+          <button type="button" class="admin-tab" data-admin-tab="menu">Menu Manager</button>
+          <button type="button" class="admin-tab" data-admin-tab="bookings">Reservations</button>
+          <button type="button" class="admin-tab" data-admin-tab="settings">Settings</button>
+        </div>
+        <div id="adminBody" class="modal-body"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add / Edit Menu Item Modal -->
+  <div id="adminItemModal" class="modal-shell high" role="dialog" aria-modal="true" aria-labelledby="adminItemTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="adminItemTitle">Add Menu Item</h2>
+        <button id="closeAdminItemModal" type="button" class="close-btn" aria-label="Close item editor">
+          <span class="icon" data-icon="x"></span>
+        </button>
+      </div>
+      <form id="adminItemForm">
+        <input id="editItemId" type="hidden">
+        <div class="modal-body" style="display:flex; flex-direction:column; gap:12px;">
+          <div class="form-grid-2">
+            <div class="field">
+              <label for="itemName">Dish / Drink Name</label>
+              <input id="itemName" required type="text" placeholder="e.g. Hazelnut Cold Coffee">
+            </div>
+            <div class="field">
+              <label for="itemPrice">Price (₹)</label>
+              <input id="itemPrice" required type="number" min="1" step="1" placeholder="220">
+            </div>
+          </div>
+          <div class="form-grid-2">
+            <div class="field">
+              <label for="itemCategory">Category</label>
+              <select id="itemCategory">
+                <option value="Combos">Combos</option>
+                <option value="Coffee">Coffee</option>
+                <option value="Tea">Tea</option>
+                <option value="Cold drinks">Cold drinks</option>
+                <option value="Food">Food</option>
+                <option value="Dessert">Dessert</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="itemKind">Customization Type</label>
+              <select id="itemKind">
+                <option value="drink-milk">Milk-based drink</option>
+                <option value="drink-black">Black / Cold drink</option>
+                <option value="food">Food / Plate</option>
+                <option value="dessert">Dessert</option>
+                <option value="combo">Value Combo</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-grid-2">
+            <div class="field">
+              <label for="itemPrep">Prep Time</label>
+              <input id="itemPrep" type="text" placeholder="e.g. 5 min" value="5 min">
+            </div>
+            <div class="field">
+              <label for="itemKcal">Calories (kcal)</label>
+              <input id="itemKcal" type="number" min="0" placeholder="210" value="220">
+            </div>
+          </div>
+          <div class="field">
+            <label for="itemImage">Image URL</label>
+            <input id="itemImage" type="url" placeholder="https://images.unsplash.com/...">
+          </div>
+          <div class="field">
+            <label for="itemDesc">Description</label>
+            <textarea id="itemDesc" required placeholder="Short appetizing description"></textarea>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:14px; font-size:13px; font-weight:600;">
+            <label style="display:inline-flex; align-items:center; gap:6px; cursor:pointer;">
+              <input id="itemEggless" type="checkbox" checked> Eggless / Veg
+            </label>
+            <label style="display:inline-flex; align-items:center; gap:6px; cursor:pointer;">
+              <input id="itemVegan" type="checkbox"> Vegan
+            </label>
+            <label style="display:inline-flex; align-items:center; gap:6px; cursor:pointer;">
+              <input id="itemBestseller" type="checkbox"> Bestseller
+            </label>
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn-secondary" id="cancelItemModalBtn">Cancel</button>
+          <button type="submit" class="btn-primary">Save Item</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="script.js" defer></script>
 </body>
 </html>
