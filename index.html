@@ -1,0 +1,1164 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#f7f6f1" />
+  <title>Juniper — Coffee, Kitchen & Good Days</title>
+
+  <!-- Google Fonts: Playfair Display & DM Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600;1,700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            forest: {
+              DEFAULT: '#294536',
+              dark: '#1e3026',
+              hover: '#365b45',
+            },
+            cream: '#f7f6f1',
+            ivory: '#fffefa',
+            sage: {
+              DEFAULT: '#e6ece3',
+              soft: '#edf1e9',
+            },
+            terracotta: {
+              DEFAULT: '#a87655',
+              light: '#d7a47d',
+            },
+            ink: '#26382f',
+            muted: '#536156',
+            border: '#e2e7dc',
+          },
+          fontFamily: {
+            display: ['"Playfair Display"', 'Georgia', 'serif'],
+            sans: ['"DM Sans"', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          boxShadow: {
+            soft: '0 18px 50px rgba(38, 56, 47, 0.08)',
+            card: '0 6px 24px rgba(38, 56, 47, 0.05)',
+            float: '0 14px 36px rgba(30, 48, 38, 0.18)',
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    /* Clean custom scrollbar for horizontal pill lists */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Smooth modal/drawer transitions */
+    .modal-backdrop {
+      transition: opacity 0.25s ease, visibility 0.25s ease;
+    }
+    .modal-panel {
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+    }
+    .drawer-panel {
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Ensure accessible minimum sizing and prevent iOS zoom on inputs */
+    input, select, textarea {
+      font-size: 16px;
+    }
+    @media (min-width: 640px) {
+      input, select, textarea {
+        font-size: 15px;
+      }
+    }
+
+    /* Subtle pulse animation for live open status dot */
+    @keyframes gentlePulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(52, 168, 83, 0.45); }
+      50% { box-shadow: 0 0 0 6px rgba(52, 168, 83, 0); }
+    }
+    .status-pulse {
+      animation: gentlePulse 2.2s infinite;
+    }
+
+    /* Toast animation */
+    #toast {
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+    }
+  </style>
+</head>
+<body class="bg-ivory text-ink font-sans antialiased selection:bg-terracotta-light/40 selection:text-forest-dark overflow-x-hidden">
+
+  <!-- ==================== ANNOUNCEMENT BAR ==================== -->
+  <div id="announcementBar" class="bg-forest text-ivory text-xs sm:text-[13px] py-2.5 px-4 relative z-40">
+    <div class="max-w-7xl mx-auto flex items-center justify-center gap-2 pr-8 text-center">
+      <span class="text-terracotta-light shrink-0">✦</span>
+      <p class="leading-snug">
+        Free delivery on orders above <strong class="font-semibold text-white">₹499</strong> · Use code
+        <button onclick="applyPromoFromBanner('FIRST10')" class="underline decoration-terracotta-light underline-offset-2 font-semibold text-terracotta-light hover:text-white transition">FIRST10</button>
+        for 10% off your first order
+      </p>
+      <span class="text-terracotta-light shrink-0 hidden sm:inline">✦</span>
+    </div>
+    <button id="dismissAnnouncement" aria-label="Dismiss announcement"
+      class="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 flex items-center justify-center rounded-full text-ivory/80 hover:text-white hover:bg-white/10 transition">
+      <i data-lucide="x" class="w-4 h-4"></i>
+    </button>
+  </div>
+
+  <!-- ==================== STICKY HEADER ==================== -->
+  <header class="sticky top-0 z-30 bg-ivory/95 backdrop-blur-md border-b border-border">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-3">
+      <!-- Brand Logo + Live Status -->
+      <div class="flex items-center gap-3 sm:gap-4 min-w-0">
+        <a href="#home" class="flex items-center gap-2.5 group shrink-0" aria-label="Juniper Home">
+          <span class="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-forest text-white flex items-center justify-center font-display italic font-bold text-2xl sm:text-[26px] shadow-md shadow-forest/20 group-hover:bg-forest-hover transition">
+            j.
+          </span>
+          <span class="flex flex-col leading-none">
+            <span id="headerBrandName" class="font-display font-bold text-[22px] sm:text-2xl tracking-tight text-ink">juniper</span>
+            <span id="headerBrandTag" class="text-[11px] font-semibold tracking-[0.16em] text-muted uppercase mt-0.5">COFFEE · KITCHEN</span>
+          </span>
+        </a>
+
+        <!-- Live Open/Closed Badge (Desktop/Tablet) -->
+        <div id="openStatusBadge" class="hidden xl:inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-sage-soft border border-border text-xs font-medium text-ink whitespace-nowrap">
+          <span class="w-2 h-2 rounded-full bg-emerald-600 status-pulse"></span>
+          <span>Open now · until 9 PM</span>
+        </div>
+      </div>
+
+      <!-- Desktop Navigation -->
+      <nav class="hidden lg:flex items-center gap-6 xl:gap-7" aria-label="Main navigation">
+        <a href="#home" data-nav="home" class="nav-link relative py-2 text-sm font-medium text-ink transition hover:text-terracotta">Home</a>
+        <a href="#menu" data-nav="menu" class="nav-link relative py-2 text-sm font-medium text-muted transition hover:text-ink">Menu</a>
+        <button type="button" onclick="openBookingModal()" class="py-2 text-sm font-medium text-muted transition hover:text-ink">Book a Table</button>
+        <a href="#story" data-nav="story" class="nav-link relative py-2 text-sm font-medium text-muted transition hover:text-ink">Story</a>
+        <a href="#reviews" data-nav="reviews" class="nav-link relative py-2 text-sm font-medium text-muted transition hover:text-ink">Reviews</a>
+        <a href="#visit" data-nav="visit" class="nav-link relative py-2 text-sm font-medium text-muted transition hover:text-ink">Find Us</a>
+      </nav>
+
+      <!-- Right Action Buttons -->
+      <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+        <!-- Search Trigger -->
+        <button id="headerSearchBtn" aria-label="Search menu" title="Search menu"
+          class="hidden sm:flex w-10 h-10 rounded-full border border-border bg-white text-ink items-center justify-center hover:bg-sage-soft transition">
+          <i data-lucide="search" class="w-[18px] h-[18px]"></i>
+        </button>
+
+        <!-- Saved / Favourites -->
+        <button id="headerFavBtn" aria-label="Saved items" title="Saved favourites"
+          class="relative w-10 h-10 rounded-full border border-border bg-white text-ink flex items-center justify-center hover:bg-sage-soft transition">
+          <i data-lucide="heart" class="w-[18px] h-[18px]"></i>
+          <span id="headerFavCount" class="hidden absolute -top-1 -right-1 min-w-[20px] h-5 px-1 rounded-full bg-terracotta text-white text-[11px] font-bold flex items-center justify-center border-2 border-ivory">0</span>
+        </button>
+
+        <!-- Track Orders -->
+        <button id="headerOrdersBtn" aria-label="Track orders" title="Track your orders"
+          class="relative w-10 h-10 rounded-full border border-border bg-white text-ink flex items-center justify-center hover:bg-sage-soft transition">
+          <i data-lucide="receipt" class="w-[18px] h-[18px]"></i>
+          <span id="headerOrdersCount" class="hidden absolute -top-1 -right-1 min-w-[20px] h-5 px-1 rounded-full bg-forest text-white text-[11px] font-bold flex items-center justify-center border-2 border-ivory">0</span>
+        </button>
+
+        <!-- Shopping Bag Button -->
+        <button id="openBagBtn" aria-label="Open shopping bag"
+          class="h-10 sm:h-11 pl-3.5 pr-2 sm:pl-4 sm:pr-2.5 rounded-full bg-forest hover:bg-forest-hover text-white flex items-center gap-2 sm:gap-2.5 text-sm font-semibold shadow-sm transition active:scale-[0.98]">
+          <i data-lucide="shopping-bag" class="w-[17px] h-[17px]"></i>
+          <span class="hidden sm:inline">Bag</span>
+          <span id="headerBagMeta" class="hidden md:inline text-white/80 font-normal">· ₹0</span>
+          <span id="headerBagCount" class="min-w-[26px] h-[26px] px-1.5 rounded-full bg-white/20 text-white text-xs font-bold flex items-center justify-center">0</span>
+        </button>
+
+        <!-- Mobile Menu Button -->
+        <button id="mobileMenuBtn" aria-label="Open menu"
+          class="lg:hidden w-10 h-10 rounded-full border border-border bg-white text-ink flex items-center justify-center hover:bg-sage-soft transition">
+          <i data-lucide="menu" class="w-5 h-5"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MOBILE SLIDE-DOWN DRAWER ==================== -->
+  <div id="mobileMenuBackdrop" class="fixed inset-0 bg-forest-dark/50 backdrop-blur-sm z-40 opacity-0 invisible modal-backdrop lg:hidden"></div>
+  <aside id="mobileMenuDrawer" class="fixed top-0 right-0 bottom-0 w-[min(320px,88vw)] bg-ivory z-50 translate-x-full drawer-panel shadow-2xl flex flex-col lg:hidden">
+    <div class="p-5 border-b border-border flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <span class="w-9 h-9 rounded-xl bg-forest text-white flex items-center justify-center font-display italic font-bold text-xl">j.</span>
+        <span class="font-display font-bold text-xl">juniper</span>
+      </div>
+      <button id="closeMobileMenuBtn" aria-label="Close navigation" class="w-10 h-10 rounded-full bg-sage-soft text-forest flex items-center justify-center hover:bg-sage transition">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+    </div>
+
+    <div class="p-5 flex-1 overflow-y-auto space-y-2">
+      <div id="mobileStatusBadge" class="mb-4 inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-sage-soft border border-border text-xs font-semibold text-ink">
+        <span class="w-2 h-2 rounded-full bg-emerald-600 status-pulse"></span>
+        <span>Open now · until 9 PM</span>
+      </div>
+
+      <a href="#home" class="mobile-nav-link flex items-center justify-between px-4 py-3.5 rounded-2xl text-base font-medium text-ink hover:bg-sage-soft transition">Home <i data-lucide="chevron-right" class="w-4 h-4 text-muted"></i></a>
+      <a href="#menu" class="mobile-nav-link flex items-center justify-between px-4 py-3.5 rounded-2xl text-base font-medium text-ink hover:bg-sage-soft transition">Explore Menu <i data-lucide="chevron-right" class="w-4 h-4 text-muted"></i></a>
+      <button onclick="closeMobileMenu(); openBookingModal();" class="w-full flex items-center justify-between px-4 py-3.5 rounded-2xl text-base font-medium text-ink hover:bg-sage-soft transition">Book a Table <i data-lucide="calendar" class="w-4 h-4 text-terracotta"></i></button>
+      <a href="#story" class="mobile-nav-link flex items-center justify-between px-4 py-3.5 rounded-2xl text-base font-medium text-ink hover:bg-sage-soft transition">Our Story <i data-lucide="chevron-right" class="w-4 h-4 text-muted"></i></a>
+      <a href="#reviews" class="mobile-nav-link flex items-center justify-between px-4 py-3.5 rounded-2xl text-base font-medium text-ink hover:bg-sage-soft transition">Guest Reviews <i data-lucide="chevron-right" class="w-4 h-4 text-muted"></i></a>
+      <a href="#visit" class="mobile-nav-link flex items-center justify-between px-4 py-3.5 rounded-2xl text-base font-medium text-ink hover:bg-sage-soft transition">Find Us <i data-lucide="chevron-right" class="w-4 h-4 text-muted"></i></a>
+
+      <div class="pt-4 mt-4 border-t border-border space-y-2.5">
+        <button onclick="closeMobileMenu(); filterToSaved();" class="w-full flex items-center justify-between px-4 py-3 rounded-2xl bg-white border border-border text-sm font-semibold text-ink">
+          <span class="flex items-center gap-2.5"><i data-lucide="heart" class="w-4 h-4 text-terracotta"></i> Saved Favourites</span>
+          <span id="mobileFavBadge" class="text-xs font-bold bg-sage-soft px-2.5 py-0.5 rounded-full">0</span>
+        </button>
+        <button onclick="closeMobileMenu(); openOrdersModal();" class="w-full flex items-center justify-between px-4 py-3 rounded-2xl bg-white border border-border text-sm font-semibold text-ink">
+          <span class="flex items-center gap-2.5"><i data-lucide="receipt" class="w-4 h-4 text-forest"></i> Track My Orders</span>
+          <span id="mobileOrdersBadge" class="text-xs font-bold bg-sage-soft px-2.5 py-0.5 rounded-full">0</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="p-5 border-t border-border bg-cream">
+      <p class="text-xs text-muted mb-1">24 Garden Lane, City Centre</p>
+      <p class="text-sm font-semibold text-ink">+91 98765 43210</p>
+    </div>
+  </aside>
+
+  <!-- ==================== MAIN CONTENT ==================== -->
+  <main id="home">
+
+    <!-- ==================== HERO SECTION ==================== -->
+    <section class="relative bg-cream overflow-hidden border-b border-border">
+      <!-- Subtle decorative botanical rings -->
+      <div class="pointer-events-none absolute -top-48 -right-40 w-[520px] h-[520px] rounded-full border border-[#dce3d8]"></div>
+      <div class="pointer-events-none absolute -bottom-44 -left-40 w-[400px] h-[400px] rounded-full border border-[#e3e7de]"></div>
+
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 lg:py-20 relative z-10">
+        <div class="grid lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+          <!-- Left Copy Column -->
+          <div class="lg:col-span-6 text-left">
+            <div class="inline-flex items-center gap-2.5 px-4 py-2 rounded-full bg-sage text-forest text-xs font-bold tracking-[0.12em] uppercase mb-6">
+              <span class="w-2 h-2 rounded-full bg-emerald-600 status-pulse"></span>
+              Your Neighbourhood Happy Place
+            </div>
+
+            <h1 class="font-display font-bold text-5xl sm:text-6xl lg:text-[68px] leading-[1.03] tracking-[-0.025em] text-ink mb-6">
+              Good food.<br />
+              <em class="italic text-terracotta font-semibold">Better</em> moods.
+            </h1>
+
+            <p class="text-base sm:text-[17px] leading-relaxed text-muted max-w-xl mb-8">
+              Slow mornings, small-batch roasted coffee, and warm bakes made fresh every day. Order ahead for pickup, relax in our garden corner, or get it delivered warm to your door.
+            </p>
+
+            <!-- Hero CTAs -->
+            <div class="flex flex-wrap items-center gap-3.5 sm:gap-4 mb-9">
+              <a href="#menu"
+                class="inline-flex items-center justify-center gap-2.5 px-7 py-4 rounded-full bg-forest hover:bg-forest-hover text-white text-[15px] font-semibold shadow-md shadow-forest/20 transition active:scale-[0.98]">
+                <span>Explore the menu</span>
+                <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
+              </a>
+              <button type="button" onclick="openBookingModal()"
+                class="inline-flex items-center justify-center gap-2 px-7 py-4 rounded-full bg-white hover:bg-sage-soft text-ink border border-border text-[15px] font-semibold transition active:scale-[0.98]">
+                <i data-lucide="calendar" class="w-4 h-4 text-terracotta"></i>
+                <span>Book a table</span>
+              </button>
+            </div>
+
+            <!-- Trust Row & Quick Info Chips -->
+            <div class="flex flex-col sm:flex-row sm:items-center gap-5 pt-6 border-t border-border/80">
+              <div class="flex items-center gap-3.5">
+                <div class="flex -space-x-2">
+                  <span class="w-9 h-9 rounded-full bg-sage border-2 border-cream flex items-center justify-center text-base">☕</span>
+                  <span class="w-9 h-9 rounded-full bg-[#f3e8dd] border-2 border-cream flex items-center justify-center text-base">🥐</span>
+                  <span class="w-9 h-9 rounded-full bg-sage-soft border-2 border-cream flex items-center justify-center text-base">🍰</span>
+                </div>
+                <div>
+                  <div class="flex items-center gap-1.5 text-sm font-bold text-ink">
+                    <i data-lucide="star" class="w-4 h-4 fill-terracotta text-terracotta"></i>
+                    <span>4.9 / 5</span>
+                    <span class="font-normal text-muted">from 420+ guests</span>
+                  </div>
+                  <p class="text-xs text-muted mt-0.5">Freshly roasted daily · Zero preservatives</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap gap-2 mt-4">
+              <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/80 border border-border text-xs font-medium text-muted">
+                <i data-lucide="wifi" class="w-3.5 h-3.5 text-forest"></i> Free Wi-Fi
+              </span>
+              <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/80 border border-border text-xs font-medium text-muted">
+                <i data-lucide="utensils" class="w-3.5 h-3.5 text-forest"></i> Dine-in
+              </span>
+              <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/80 border border-border text-xs font-medium text-muted">
+                <i data-lucide="bike" class="w-3.5 h-3.5 text-forest"></i> Delivery
+              </span>
+              <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/80 border border-border text-xs font-medium text-muted">
+                <i data-lucide="paw-print" class="w-3.5 h-3.5 text-forest"></i> Pet-friendly Patio
+              </span>
+            </div>
+          </div>
+
+          <!-- Right Visual Collage Column -->
+          <div class="lg:col-span-6 relative">
+            <div class="relative max-w-lg mx-auto lg:ml-auto h-[370px] sm:h-[460px] lg:h-[500px]">
+              <!-- Main Arched Coffee Photo -->
+              <div class="absolute right-0 top-0 w-[82%] sm:w-[80%] h-[88%] rounded-t-[200px] rounded-b-[28px] overflow-hidden shadow-soft border border-white/60 bg-sage">
+                <img
+                  src="https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=1200&q=88"
+                  alt="Artisanal coffee poured on a sunlit wooden café table"
+                  class="w-full h-full object-cover"
+                  onerror="this.src='https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=1000&q=80'"
+                />
+              </div>
+
+              <!-- Overlapping Rounded Pastry Inset -->
+              <div class="absolute left-0 bottom-0 w-[44%] sm:w-[40%] h-[42%] rounded-3xl overflow-hidden border-[6px] sm:border-8 border-cream shadow-soft bg-sage">
+                <img
+                  src="https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=600&q=85"
+                  alt="Freshly baked flaky pastries from our morning kitchen"
+                  class="w-full h-full object-cover"
+                  onerror="this.src='https://images.unsplash.com/photo-1555507036-ab1f4038808a?auto=format&fit=crop&w=600&q=80'"
+                />
+              </div>
+
+              <!-- Floating "Brewed with love" Badge -->
+              <div class="absolute right-2 sm:right-4 top-6 w-24 h-24 sm:w-[104px] sm:h-[104px] rounded-full bg-terracotta-light text-white flex flex-col items-center justify-center text-center shadow-lg rotate-12 border-2 border-cream/80">
+                <span class="text-[11px] font-bold tracking-wider uppercase leading-tight">Brewed<br />with love</span>
+                <span class="text-sm mt-0.5">♥</span>
+              </div>
+
+              <!-- Floating "A Fresh Start" Card -->
+              <div class="absolute right-0 sm:-right-2 bottom-6 sm:bottom-8 bg-ivory/95 backdrop-blur-md border border-border rounded-2xl px-4 py-3 shadow-soft flex items-center gap-3">
+                <span class="w-10 h-10 rounded-xl bg-[#f3e8dd] text-terracotta flex items-center justify-center shrink-0">
+                  <i data-lucide="sparkles" class="w-5 h-5"></i>
+                </span>
+                <div>
+                  <p class="font-display font-semibold text-sm sm:text-[15px] text-ink leading-tight">A fresh start</p>
+                  <p class="text-xs text-muted mt-0.5">One warm sip at a time</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== CAFE CLOSED BANNER (dynamic if toggled in Admin) ==================== -->
+    <div id="notAcceptingBanner" class="hidden bg-amber-50 border-b border-amber-200 text-amber-900 py-3 px-4 text-center text-sm font-medium">
+      We are currently paused for new online orders. You can still browse our menu and book a table!
+    </div>
+
+    <!-- ==================== INTERACTIVE MENU SECTION ==================== -->
+    <section id="menu" class="py-16 sm:py-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <!-- Section Header -->
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
+        <div>
+          <p class="text-xs font-bold tracking-[0.18em] uppercase text-terracotta mb-3">The Good Stuff</p>
+          <h2 class="font-display font-semibold text-4xl sm:text-5xl text-ink tracking-tight leading-[1.1]">
+            A menu for <em class="italic text-terracotta font-medium">every mood.</em>
+          </h2>
+        </div>
+        <p class="text-[15px] sm:text-base text-muted max-w-md leading-relaxed">
+          Crafted espresso, soothing teas, hearty sourdough plates, and small-batch bakes. Tap any item to customize milk, sweetness, or warm-up options.
+        </p>
+      </div>
+
+      <!-- Menu Controls Bar -->
+      <div class="space-y-4 mb-8">
+        <!-- Row 1: Category Tabs -->
+        <div id="categoryTabs" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1" role="tablist" aria-label="Menu categories"></div>
+
+        <!-- Row 2: Dietary Chips + Search + Sort -->
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div id="tagFilters" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full lg:w-auto">
+            <!-- Search Input -->
+            <div class="relative flex-1 sm:w-64">
+              <i data-lucide="search" class="w-4 h-4 text-muted absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+              <input
+                type="search"
+                id="menuSearch"
+                placeholder="Search coffee, toast, cake..."
+                autocomplete="off"
+                class="w-full h-11 pl-11 pr-10 rounded-full bg-white border border-border text-ink placeholder:text-muted/80 focus:outline-none focus:border-forest focus:ring-2 focus:ring-forest/10 transition"
+              />
+              <button id="clearSearchBtn" aria-label="Clear search" class="hidden absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full text-muted hover:text-ink hover:bg-sage-soft flex items-center justify-center transition">
+                <i data-lucide="x" class="w-4 h-4"></i>
+              </button>
+            </div>
+
+            <!-- Sort Dropdown -->
+            <div class="relative shrink-0">
+              <select id="menuSort" aria-label="Sort menu items"
+                class="w-full sm:w-auto h-11 pl-4 pr-10 rounded-full bg-white border border-border text-sm font-medium text-ink focus:outline-none focus:border-forest focus:ring-2 focus:ring-forest/10 appearance-none cursor-pointer">
+                <option value="featured">Sort: Featured</option>
+                <option value="price_asc">Price: Low → High</option>
+                <option value="price_desc">Price: High → Low</option>
+                <option value="rating">Top Rated</option>
+              </select>
+              <i data-lucide="chevron-down" class="w-4 h-4 text-muted absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Menu Cards Grid -->
+      <div id="menuGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6" aria-live="polite"></div>
+
+      <!-- Menu Footer / Show All Toggle -->
+      <div class="mt-10 flex flex-col sm:flex-row items-center justify-between gap-4 pt-6 border-t border-border">
+        <p id="menuCountText" class="text-sm text-muted">Showing 12 items</p>
+        <button id="toggleShowAllBtn" class="hidden px-6 py-3 rounded-full bg-sage-soft hover:bg-sage text-forest text-sm font-semibold inline-flex items-center gap-2 transition">
+          <span>Show all items</span>
+          <i data-lucide="chevron-down" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== FEATURE STRIP ==================== -->
+    <section class="bg-sage-soft border-y border-border">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 grid grid-cols-1 md:grid-cols-3 gap-8">
+        <div class="flex items-start gap-4">
+          <div class="w-12 h-12 rounded-2xl bg-ivory border border-border text-terracotta flex items-center justify-center shrink-0 shadow-sm">
+            <i data-lucide="coffee" class="w-6 h-6"></i>
+          </div>
+          <div>
+            <h3 class="font-display font-semibold text-lg text-ink">Freshly Roasted Daily</h3>
+            <p class="text-sm text-muted mt-1 leading-relaxed">Single-origin Arabica beans sourced from Chikmagalur estates and roasted in small batches.</p>
+          </div>
+        </div>
+
+        <div class="flex items-start gap-4">
+          <div class="w-12 h-12 rounded-2xl bg-ivory border border-border text-terracotta flex items-center justify-center shrink-0 shadow-sm">
+            <i data-lucide="leaf" class="w-6 h-6"></i>
+          </div>
+          <div>
+            <h3 class="font-display font-semibold text-lg text-ink">Thoughtful Ingredients</h3>
+            <p class="text-sm text-muted mt-1 leading-relaxed">Organic sourdough, local dairy & plant milks, wildflower honey, and zero artificial syrups.</p>
+          </div>
+        </div>
+
+        <div class="flex items-start gap-4">
+          <div class="w-12 h-12 rounded-2xl bg-ivory border border-border text-terracotta flex items-center justify-center shrink-0 shadow-sm">
+            <i data-lucide="clock" class="w-6 h-6"></i>
+          </div>
+          <div>
+            <h3 class="font-display font-semibold text-lg text-ink">Fast Pickup & Delivery</h3>
+            <p class="text-sm text-muted mt-1 leading-relaxed">Skip the queue with scheduled pickup or enjoy eco-packaged delivery across the neighbourhood.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== BRAND STORY SECTION ==================== -->
+    <section id="story" class="py-16 sm:py-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid lg:grid-cols-12 gap-10 lg:gap-16 items-center">
+        <div class="lg:col-span-6">
+          <div class="relative rounded-[28px] overflow-hidden shadow-soft aspect-[4/3] bg-sage">
+            <img
+              src="https://images.unsplash.com/photo-1445116572660-236099ec97a0?auto=format&fit=crop&w=1100&q=85"
+              alt="Warm sunlit interior of Juniper Café"
+              class="w-full h-full object-cover"
+              onerror="this.src='https://images.unsplash.com/photo-1554118811-1e0d58224f24?auto=format&fit=crop&w=1000&q=80'"
+            />
+            <span class="absolute bottom-5 left-5 bg-ivory/95 backdrop-blur-md text-ink text-xs font-bold tracking-[0.14em] uppercase px-4 py-2.5 rounded-full shadow-sm">
+              A Corner to Call Yours
+            </span>
+          </div>
+        </div>
+
+        <div class="lg:col-span-6">
+          <p class="text-xs font-bold tracking-[0.18em] uppercase text-terracotta mb-3">More Than A Coffee Stop</p>
+          <h2 class="font-display font-semibold text-4xl sm:text-5xl text-ink tracking-tight leading-[1.12] mb-5">
+            Come for a sip.<br />
+            <em class="italic text-terracotta font-medium">Stay for the feeling.</em>
+          </h2>
+          <p class="text-[15px] sm:text-base text-muted leading-relaxed mb-7">
+            We built Juniper for the in-between moments. Catch-ups that turn into hours, sunlit quiet corners for reading, and that unmistakable warmth of a first morning coffee. Everything on our menu is made to order in our open kitchen with care and honesty.
+          </p>
+
+          <!-- Key Café Highlights -->
+          <div class="grid grid-cols-2 gap-3.5 mb-8">
+            <div class="flex items-center gap-3 p-3.5 rounded-2xl bg-cream border border-border">
+              <i data-lucide="armchair" class="w-5 h-5 text-forest shrink-0"></i>
+              <span class="text-sm font-semibold text-ink">Seats 45 Guests</span>
+            </div>
+            <div class="flex items-center gap-3 p-3.5 rounded-2xl bg-cream border border-border">
+              <i data-lucide="wifi" class="w-5 h-5 text-forest shrink-0"></i>
+              <span class="text-sm font-semibold text-ink">High-Speed Wi-Fi</span>
+            </div>
+            <div class="flex items-center gap-3 p-3.5 rounded-2xl bg-cream border border-border">
+              <i data-lucide="paw-print" class="w-5 h-5 text-forest shrink-0"></i>
+              <span class="text-sm font-semibold text-ink">Pet-Friendly Patio</span>
+            </div>
+            <div class="flex items-center gap-3 p-3.5 rounded-2xl bg-cream border border-border">
+              <i data-lucide="calendar-check" class="w-5 h-5 text-forest shrink-0"></i>
+              <span class="text-sm font-semibold text-ink">Open All 7 Days</span>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-6">
+            <button onclick="openBookingModal()" class="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-forest hover:bg-forest-hover text-white text-sm font-semibold transition">
+              <span>Reserve a cozy table</span>
+              <i data-lucide="arrow-right" class="w-4 h-4"></i>
+            </button>
+            <span class="font-display italic text-xl text-terracotta">the juniper team ♥</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== GUEST REVIEWS SECTION ==================== -->
+    <section id="reviews" class="py-16 sm:py-24 bg-cream border-t border-border">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center max-w-2xl mx-auto mb-12">
+          <p class="text-xs font-bold tracking-[0.18em] uppercase text-terracotta mb-3">Kind Words</p>
+          <h2 class="font-display font-semibold text-4xl sm:text-5xl text-ink tracking-tight">
+            Loved by our <em class="italic text-terracotta font-medium">regulars.</em>
+          </h2>
+          <p class="text-[15px] text-muted mt-3">Real notes from neighbours who make Juniper part of their daily ritual.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <article class="bg-ivory rounded-3xl p-7 border border-border shadow-card flex flex-col justify-between">
+            <div>
+              <div class="flex items-center gap-1 text-terracotta mb-4">
+                <i data-lucide="star" class="w-4 h-4 fill-terracotta"></i>
+                <i data-lucide="star" class="w-4 h-4 fill-terracotta"></i>
+                <i data-lucide="star" class="w-4 h-4 fill-terracotta"></i>
+                <i data-lucide="star" class="w-4 h-4 fill-terracotta"></i>
+                <i data-lucide="star" class="w-4 h-4 fill-terracotta"></i>
+              </div>
+              <p class="text-[15px] leading-relaxed text-ink mb-6">
+                “The Honey Oat Latte and Avocado Toast combo is hands-down my favourite weekend morning treat. Cozy lighting, genuinely warm staff, and the Wi-Fi actually works great.”
+              </p>
+            </div>
+            <div class="pt-4 border-t border-border flex items-center justify-between">
+              <div>
+                <p class="font-display font-semibold text-base text-ink">Ananya Sharma</p>
+                <p class="text-xs text-muted">Ordered Honey Oat Latte</p>
+              </div>
+              <span class="text-xs font-semibold text-forest bg-sage-soft px-3 py-1 rounded-full">Regular</span>
+            </div>
+          </article>
+
+          <article class="bg-ivory rounded-3xl p-7 border border-border shadow-card flex flex-col justify-between">
+            <div>
+              <div class="flex items-center gap-1 text-terracotta mb-4">
+                <i data-lucide="star" class="w-4 h-4 fill-terracotta"></i>
+                <i data-lucide="star" class="w-4 h-4 fill-terracotta"></i>
+                <i data-lucide="star" class="w-4 h-4 fill-terracotta"></i>
+                <i data-lucide="star" class="w-4 h-4 fill-terracotta"></i>
+                <i data-lucide="star" class="w-4 h-4 fill-terracotta"></i>
+              </div>
+              <p class="text-[15px] leading-relaxed text-ink mb-6">
+                “That Burnt Basque Cheesecake is unreal — caramelized outside and cloud-soft in the middle. Plus the eggless option tastes completely authentic. Instant favourite.”
+              </p>
+            </div>
+            <div class="pt-4 border-t border-border flex items-center justify-between">
+              <div>
+                <p class="font-display font-semibold text-base text-ink">Rohan Verma</p>
+                <p class="text-xs text-muted">Ordered Basque Cheesecake</p>
+              </div>
+              <span class="text-xs font-semibold text-forest bg-sage-soft px-3 py-1 rounded-full">Verified</span>
+            </div>
+          </article>
+
+          <article class="bg-ivory rounded-3xl p-7 border border-border shadow-card flex flex-col justify-between">
+            <div>
+              <div class="flex items-center gap-1 text-terracotta mb-4">
+                <i data-lucide="star" class="w-4 h-4 fill-terracotta"></i>
+                <i data-lucide="star" class="w-4 h-4 fill-terracotta"></i>
+                <i data-lucide="star" class="w-4 h-4 fill-terracotta"></i>
+                <i data-lucide="star" class="w-4 h-4 fill-terracotta"></i>
+                <i data-lucide="star" class="w-4 h-4 fill-terracotta"></i>
+              </div>
+              <p class="text-[15px] leading-relaxed text-ink mb-6">
+                “Ordered pickup on my way to work — the Morning Ritual Combo was piping hot and ready in 10 minutes. Best Masala Chai Flask in the neighbourhood on rainy days too!”
+              </p>
+            </div>
+            <div class="pt-4 border-t border-border flex items-center justify-between">
+              <div>
+                <p class="font-display font-semibold text-base text-ink">Meera Nair</p>
+                <p class="text-xs text-muted">Ordered Morning Ritual Combo</p>
+              </div>
+              <span class="text-xs font-semibold text-forest bg-sage-soft px-3 py-1 rounded-full">Pickup Fan</span>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VISIT & NEWSLETTER SECTION ==================== -->
+    <section id="visit" class="relative bg-forest text-ivory py-16 sm:py-24 overflow-hidden">
+      <span class="pointer-events-none select-none absolute -right-12 -top-24 text-[260px] text-white/[0.04] leading-none">✳</span>
+
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+        <div class="grid lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+          <!-- Left: Heading + Newsletter -->
+          <div class="lg:col-span-7">
+            <p class="text-xs font-bold tracking-[0.18em] uppercase text-terracotta-light mb-3">Your Spot Is Waiting</p>
+            <h2 class="font-display font-semibold text-4xl sm:text-5xl text-white tracking-tight leading-[1.12] mb-4">
+              Make today a little <em class="italic text-terracotta-light font-medium">lovelier.</em>
+            </h2>
+            <p class="text-base text-ivory/80 max-w-lg leading-relaxed mb-8">
+              Drop by for your usual, try our seasonal specials, or join our coffee club for secret menu tastings and Sunday morning bakery alerts.
+            </p>
+
+            <!-- Newsletter Signup -->
+            <form id="newsletterForm" class="max-w-md">
+              <label for="newsletterEmail" class="block text-xs font-semibold tracking-wider uppercase text-ivory/80 mb-2">Join the Juniper Letter</label>
+              <div class="flex flex-col sm:flex-row gap-2.5">
+                <input
+                  id="newsletterEmail"
+                  type="email"
+                  required
+                  placeholder="you@example.com"
+                  class="flex-1 h-12 px-5 rounded-full bg-white/10 border border-white/25 text-white placeholder:text-ivory/60 focus:outline-none focus:bg-white/15 focus:border-terracotta-light transition"
+                />
+                <button type="submit" class="h-12 px-6 rounded-full bg-terracotta-light hover:bg-terracotta text-forest-dark hover:text-white font-semibold text-sm transition shrink-0">
+                  Subscribe
+                </button>
+              </div>
+              <p id="newsletterMsg" class="text-xs text-terracotta-light mt-2.5 hidden"></p>
+            </form>
+          </div>
+
+          <!-- Right: Visit Info Card -->
+          <div class="lg:col-span-5">
+            <div class="bg-cream text-ink rounded-[28px] p-7 sm:p-8 shadow-2xl">
+              <div class="w-12 h-12 rounded-2xl bg-sage text-forest flex items-center justify-center mb-5">
+                <i data-lucide="map-pin" class="w-6 h-6"></i>
+              </div>
+              <h3 class="font-display font-semibold text-2xl text-ink mb-2">Find our little corner</h3>
+              <p id="visitAddressText" class="text-[15px] text-muted leading-relaxed mb-1">24 Garden Lane, City Centre</p>
+              <p id="visitHoursText" class="text-sm font-medium text-forest mb-1">Open every day · 9:00 AM – 9:00 PM</p>
+              <p id="visitPhoneText" class="text-sm text-muted mb-6">+91 98765 43210</p>
+
+              <div class="flex flex-wrap gap-2.5">
+                <a href="https://maps.google.com/?q=24+Garden+Lane+City+Centre" target="_blank" rel="noopener"
+                  class="flex-1 min-w-[140px] inline-flex items-center justify-center gap-2 px-4 py-3 rounded-full bg-forest hover:bg-forest-hover text-white text-sm font-semibold transition">
+                  <span>Directions</span>
+                  <i data-lucide="external-link" class="w-4 h-4"></i>
+                </a>
+                <button type="button" onclick="copyCafeAddress()"
+                  class="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-full bg-white hover:bg-sage-soft border border-border text-ink text-sm font-semibold transition">
+                  <i data-lucide="copy" class="w-4 h-4"></i>
+                  <span>Copy</span>
+                </button>
+                <button type="button" onclick="openBookingModal()"
+                  class="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-full bg-sage-soft hover:bg-sage text-forest text-sm font-semibold transition mt-1">
+                  <i data-lucide="calendar" class="w-4 h-4"></i>
+                  <span>Book a Table</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="bg-forest-dark text-ivory/80 border-t border-white/10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+      <div class="flex items-center gap-3">
+        <span class="w-10 h-10 rounded-2xl bg-sage text-forest flex items-center justify-center font-display italic font-bold text-2xl">j.</span>
+        <div>
+          <p id="footerBrandName" class="font-display font-bold text-xl text-white leading-none">juniper</p>
+          <p class="text-[11px] tracking-[0.16em] text-ivory/60 uppercase mt-1">COFFEE · KITCHEN</p>
+        </div>
+      </div>
+
+      <p class="text-sm text-ivory/70">
+        Made for good moments. © <span id="footerYear">2026</span> Juniper Café.
+      </p>
+
+      <div class="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm">
+        <a href="#menu" class="hover:text-terracotta-light transition">Menu</a>
+        <a href="#story" class="hover:text-terracotta-light transition">Story</a>
+        <a href="#visit" class="hover:text-terracotta-light transition">Visit us</a>
+        <button onclick="openOrdersModal()" class="hover:text-terracotta-light transition">Orders</button>
+        <button onclick="openAdminModal()" class="text-ivory/60 hover:text-terracotta-light transition inline-flex items-center gap-1.5 border border-white/15 rounded-full px-3 py-1 text-xs">
+          <i data-lucide="shield" class="w-3.5 h-3.5"></i> Café Manager (Demo)
+        </button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== MOBILE STICKY FLOATING BAG BAR ==================== -->
+  <div id="mobileBagBar" class="fixed bottom-4 inset-x-4 z-30 lg:hidden translate-y-28 opacity-0 pointer-events-none transition-all duration-300">
+    <button onclick="openBagDrawer()" class="w-full bg-forest hover:bg-forest-hover text-white rounded-2xl p-3.5 pl-4 shadow-float flex items-center justify-between border border-white/15">
+      <div class="flex items-center gap-3 text-left">
+        <span id="mobileBagBarCount" class="w-9 h-9 rounded-xl bg-white/15 font-bold text-sm flex items-center justify-center">0</span>
+        <div>
+          <p class="text-xs text-white/80 leading-none">Your bag</p>
+          <p id="mobileBagBarTotal" class="text-base font-bold leading-tight mt-0.5">₹0</p>
+        </div>
+      </div>
+      <span class="inline-flex items-center gap-1.5 text-sm font-semibold bg-white text-forest px-4 py-2 rounded-xl">
+        View Bag <i data-lucide="arrow-right" class="w-4 h-4"></i>
+      </span>
+    </button>
+  </div>
+
+  <!-- ==================== SHOPPING BAG DRAWER ==================== -->
+  <div id="bagBackdrop" class="fixed inset-0 bg-forest-dark/55 backdrop-blur-sm z-40 opacity-0 invisible modal-backdrop"></div>
+  <aside id="bagDrawer" aria-label="Shopping bag" aria-hidden="true"
+    class="fixed top-0 right-0 bottom-0 w-full max-w-[460px] bg-ivory z-50 translate-x-full drawer-panel shadow-2xl flex flex-col">
+    <!-- Header -->
+    <div class="px-6 py-5 border-b border-border flex items-center justify-between">
+      <div>
+        <p class="text-xs font-bold tracking-[0.16em] uppercase text-terracotta">The Good Stuff You Picked</p>
+        <h2 class="font-display font-semibold text-2xl text-ink mt-0.5">Your bag <span id="drawerBagCount" class="font-sans text-base font-normal text-muted">(0)</span></h2>
+      </div>
+      <button id="closeBagBtn" aria-label="Close bag" class="w-10 h-10 rounded-full bg-sage-soft text-forest flex items-center justify-center hover:bg-sage transition">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+    </div>
+
+    <!-- Order Mode Switcher -->
+    <div class="px-6 pt-4 pb-3 border-b border-border bg-cream/60">
+      <div class="grid grid-cols-3 gap-1.5 p-1 bg-sage-soft rounded-full">
+        <button data-mode="Delivery" class="bag-mode-btn py-2 rounded-full text-xs sm:text-sm font-semibold transition bg-forest text-white">Delivery</button>
+        <button data-mode="Pickup" class="bag-mode-btn py-2 rounded-full text-xs sm:text-sm font-semibold transition text-muted hover:text-ink">Pickup</button>
+        <button data-mode="Dine-in" class="bag-mode-btn py-2 rounded-full text-xs sm:text-sm font-semibold transition text-muted hover:text-ink">Dine-in</button>
+      </div>
+
+      <!-- Free Delivery Progress -->
+      <div id="deliveryProgressWrap" class="mt-3">
+        <p id="deliveryProgressText" class="text-xs font-medium text-ink mb-2">Add ₹499 more for free delivery</p>
+        <div class="h-2 rounded-full bg-sage overflow-hidden">
+          <div id="deliveryProgressBar" class="h-full bg-forest rounded-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Scrollable Items + Upsell + Promo -->
+    <div class="flex-1 overflow-y-auto px-6 py-4 space-y-5">
+      <div id="bagItemsList" class="space-y-4"></div>
+
+      <!-- Quick Add-on Upsells -->
+      <div id="bagUpsellWrap" class="hidden pt-4 border-t border-border">
+        <p class="text-xs font-bold tracking-[0.14em] uppercase text-muted mb-3">Pair it with</p>
+        <div id="bagUpsellList" class="grid grid-cols-1 gap-2.5"></div>
+      </div>
+
+      <!-- Promo Code Box -->
+      <div id="bagPromoWrap" class="hidden pt-4 border-t border-border">
+        <label class="block text-xs font-bold tracking-[0.14em] uppercase text-muted mb-2">Promo Code</label>
+        <div id="promoInputRow" class="flex gap-2">
+          <input id="promoInput" type="text" placeholder="Enter code (e.g. FIRST10)" class="flex-1 h-11 px-4 rounded-xl bg-white border border-border text-ink uppercase placeholder:normal-case focus:outline-none focus:border-forest" />
+          <button id="applyPromoBtn" class="px-5 h-11 rounded-xl bg-forest hover:bg-forest-hover text-white text-sm font-semibold transition">Apply</button>
+        </div>
+        <div id="appliedPromoBadge" class="hidden flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-sage-soft border border-border text-sm">
+          <span class="font-semibold text-forest flex items-center gap-2"><i data-lucide="tag" class="w-4 h-4"></i> <span id="appliedPromoLabel"></span></span>
+          <button id="removePromoBtn" class="text-xs font-semibold text-red-700 hover:underline">Remove</button>
+        </div>
+        <p id="promoError" class="hidden text-xs text-red-600 mt-1.5 font-medium"></p>
+        <div class="flex flex-wrap gap-1.5 mt-2.5">
+          <button type="button" onclick="applyPromoCode('FIRST10')" class="text-xs px-2.5 py-1 rounded-full bg-cream border border-border hover:border-terracotta text-muted hover:text-ink transition">FIRST10 (10% off)</button>
+          <button type="button" onclick="applyPromoCode('COFFEE50')" class="text-xs px-2.5 py-1 rounded-full bg-cream border border-border hover:border-terracotta text-muted hover:text-ink transition">COFFEE50 (₹50 off ₹300+)</button>
+          <button type="button" onclick="applyPromoCode('JUNIPER20')" class="text-xs px-2.5 py-1 rounded-full bg-cream border border-border hover:border-terracotta text-muted hover:text-ink transition">JUNIPER20 (20% off ₹600+)</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sticky Bill Summary Footer -->
+    <div id="bagFooter" class="px-6 py-5 border-t border-border bg-cream/90">
+      <div class="space-y-2 text-sm">
+        <div class="flex justify-between text-muted"><span>Subtotal</span><span id="billSubtotal" class="font-semibold text-ink">₹0</span></div>
+        <div id="billDiscountRow" class="hidden flex justify-between text-emerald-700"><span>Discount</span><span id="billDiscount" class="font-semibold">-₹0</span></div>
+        <div class="flex justify-between text-muted"><span>Delivery</span><span id="billDelivery" class="font-semibold text-ink">₹40</span></div>
+        <div class="flex justify-between text-muted"><span>GST (5%)</span><span id="billTax" class="font-semibold text-ink">₹0</span></div>
+        <div class="pt-3 mt-2 border-t border-dashed border-border flex justify-between items-baseline">
+          <span class="text-base font-bold text-ink">Total</span>
+          <span id="billTotal" class="font-display font-bold text-2xl text-ink">₹0</span>
+        </div>
+      </div>
+
+      <button id="proceedCheckoutBtn" class="mt-4 w-full h-12 rounded-full bg-forest hover:bg-forest-hover text-white text-[15px] font-semibold flex items-center justify-center gap-2 shadow-md transition active:scale-[0.99]">
+        <span>Proceed to Checkout</span>
+        <i data-lucide="arrow-right" class="w-4 h-4"></i>
+      </button>
+    </div>
+  </aside>
+
+  <!-- ==================== ITEM CUSTOMIZATION MODAL ==================== -->
+  <div id="itemModal" class="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 opacity-0 invisible modal-backdrop" role="dialog" aria-modal="true">
+    <div class="fixed inset-0 bg-forest-dark/60 backdrop-blur-sm" onclick="closeItemModal()"></div>
+    <div class="relative bg-ivory w-full sm:max-w-xl max-h-[92vh] rounded-t-[28px] sm:rounded-[28px] shadow-2xl overflow-hidden flex flex-col modal-panel translate-y-6">
+      <button onclick="closeItemModal()" aria-label="Close customization" class="absolute right-4 top-4 z-10 w-10 h-10 rounded-full bg-ivory/95 text-ink shadow-md flex items-center justify-center hover:bg-white transition">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+
+      <div id="itemModalContent" class="flex-1 overflow-y-auto"></div>
+
+      <div class="p-4 sm:p-5 border-t border-border bg-cream flex items-center gap-3">
+        <div class="flex items-center border border-border bg-white rounded-full h-12 px-1.5">
+          <button type="button" onclick="changeCustomQty(-1)" class="w-9 h-9 rounded-full flex items-center justify-center text-forest hover:bg-sage-soft transition">
+            <i data-lucide="minus" class="w-4 h-4"></i>
+          </button>
+          <span id="customQtyDisplay" class="w-8 text-center font-bold text-base">1</span>
+          <button type="button" onclick="changeCustomQty(1)" class="w-9 h-9 rounded-full flex items-center justify-center text-forest hover:bg-sage-soft transition">
+            <i data-lucide="plus" class="w-4 h-4"></i>
+          </button>
+        </div>
+        <button type="button" id="addCustomToBagBtn" class="flex-1 h-12 rounded-full bg-forest hover:bg-forest-hover text-white text-[15px] font-semibold flex items-center justify-center gap-2 shadow-md transition">
+          Add to Bag · ₹0
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== CHECKOUT MODAL ==================== -->
+  <div id="checkoutModal" class="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 opacity-0 invisible modal-backdrop" role="dialog" aria-modal="true">
+    <div class="fixed inset-0 bg-forest-dark/60 backdrop-blur-sm" onclick="closeCheckoutModal()"></div>
+    <div class="relative bg-ivory w-full sm:max-w-xl max-h-[92vh] rounded-t-[28px] sm:rounded-[28px] shadow-2xl overflow-hidden flex flex-col modal-panel translate-y-6">
+      <div class="px-6 py-5 border-b border-border flex items-center justify-between">
+        <div>
+          <p class="text-xs font-bold tracking-[0.16em] uppercase text-terracotta">Almost Yours</p>
+          <h2 class="font-display font-semibold text-2xl sm:text-3xl text-ink">Complete your <em class="italic text-terracotta">order.</em></h2>
+        </div>
+        <button onclick="closeCheckoutModal()" aria-label="Close checkout" class="w-10 h-10 rounded-full bg-sage-soft text-forest flex items-center justify-center hover:bg-sage transition">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form id="checkoutForm" class="flex-1 overflow-y-auto p-6 space-y-5">
+        <div class="grid sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-sm font-semibold text-ink mb-1.5">Full Name *</label>
+            <input name="customer" required placeholder="e.g. Aarav Patel" class="w-full h-12 px-4 rounded-xl bg-white border border-border text-ink focus:outline-none focus:border-forest" />
+          </div>
+          <div>
+            <label class="block text-sm font-semibold text-ink mb-1.5">Phone Number *</label>
+            <input name="phone" type="tel" required pattern="[0-9+() -]{8,16}" placeholder="+91 98765 43210" class="w-full h-12 px-4 rounded-xl bg-white border border-border text-ink focus:outline-none focus:border-forest" />
+          </div>
+        </div>
+
+        <!-- Order Type Switcher -->
+        <div>
+          <label class="block text-sm font-semibold text-ink mb-1.5">How would you like it?</label>
+          <div class="grid grid-cols-3 gap-2">
+            <button type="button" data-checkout-mode="Delivery" class="checkout-mode-btn h-11 rounded-xl border text-sm font-semibold transition">Delivery</button>
+            <button type="button" data-checkout-mode="Pickup" class="checkout-mode-btn h-11 rounded-xl border text-sm font-semibold transition">Pickup</button>
+            <button type="button" data-checkout-mode="Dine-in" class="checkout-mode-btn h-11 rounded-xl border text-sm font-semibold transition">Dine-in</button>
+          </div>
+        </div>
+
+        <!-- Dynamic Mode Fields -->
+        <div id="checkoutDeliveryFields" class="space-y-3">
+          <div>
+            <label class="block text-sm font-semibold text-ink mb-1.5">Delivery Address *</label>
+            <textarea name="address" rows="2" placeholder="Flat/House no., street, area" class="w-full p-3.5 rounded-xl bg-white border border-border text-ink focus:outline-none focus:border-forest"></textarea>
+          </div>
+        </div>
+
+        <div id="checkoutPickupFields" class="hidden">
+          <label class="block text-sm font-semibold text-ink mb-1.5">Pickup Time</label>
+          <select name="pickupSlot" class="w-full h-12 px-4 rounded-xl bg-white border border-border text-ink focus:outline-none focus:border-forest">
+            <option value="ASAP (~15 mins)">ASAP (Ready in ~15 mins)</option>
+            <option value="In 30 mins">In 30 minutes</option>
+            <option value="In 45 mins">In 45 minutes</option>
+            <option value="In 1 hour">In 1 hour</option>
+          </select>
+        </div>
+
+        <div id="checkoutDineInFields" class="hidden">
+          <label class="block text-sm font-semibold text-ink mb-1.5">Table Number</label>
+          <input name="tableNumber" placeholder="e.g. Table 4 (or leave blank for counter)" class="w-full h-12 px-4 rounded-xl bg-white border border-border text-ink focus:outline-none focus:border-forest" />
+        </div>
+
+        <!-- Optional Tip -->
+        <div>
+          <label class="block text-sm font-semibold text-ink mb-1.5">Add a tip for the café team <span class="font-normal text-muted">(optional)</span></label>
+          <div class="grid grid-cols-4 gap-2">
+            <button type="button" data-tip="0" class="tip-btn h-10 rounded-xl border text-sm font-semibold transition">No tip</button>
+            <button type="button" data-tip="20" class="tip-btn h-10 rounded-xl border text-sm font-semibold transition">₹20</button>
+            <button type="button" data-tip="50" class="tip-btn h-10 rounded-xl border text-sm font-semibold transition">₹50</button>
+            <button type="button" data-tip="100" class="tip-btn h-10 rounded-xl border text-sm font-semibold transition">₹100</button>
+          </div>
+        </div>
+
+        <!-- Payment Method -->
+        <div>
+          <label class="block text-sm font-semibold text-ink mb-1.5">Payment Method</label>
+          <select name="payment" class="w-full h-12 px-4 rounded-xl bg-white border border-border text-ink focus:outline-none focus:border-forest">
+            <option value="UPI / QR">UPI / QR Payment (demo)</option>
+            <option value="Card">Credit / Debit Card (demo)</option>
+            <option value="Cash">Cash on delivery / at counter</option>
+          </select>
+        </div>
+
+        <!-- Notes -->
+        <div>
+          <label class="block text-sm font-semibold text-ink mb-1.5">Order Notes <span class="font-normal text-muted">(optional)</span></label>
+          <textarea name="notes" rows="2" placeholder="Allergies, gate code, extra napkins..." class="w-full p-3.5 rounded-xl bg-white border border-border text-ink focus:outline-none focus:border-forest"></textarea>
+        </div>
+
+        <!-- Final Summary -->
+        <div class="bg-sage-soft rounded-2xl p-4 space-y-1.5 text-sm border border-border">
+          <div class="flex justify-between text-muted"><span>Items Subtotal</span><span id="coSubtotal" class="font-semibold text-ink">₹0</span></div>
+          <div id="coDiscountRow" class="hidden flex justify-between text-emerald-700"><span>Promo Discount</span><span id="coDiscount" class="font-semibold">-₹0</span></div>
+          <div class="flex justify-between text-muted"><span>Delivery</span><span id="coDelivery" class="font-semibold text-ink">₹0</span></div>
+          <div id="coTipRow" class="hidden flex justify-between text-muted"><span>Team Tip</span><span id="coTip" class="font-semibold text-ink">₹0</span></div>
+          <div class="flex justify-between text-muted"><span>GST (5%)</span><span id="coTax" class="font-semibold text-ink">₹0</span></div>
+          <div class="pt-2.5 mt-1 border-t border-border flex justify-between items-baseline">
+            <span class="font-bold text-base text-ink">Total Payable</span>
+            <span id="coTotal" class="font-display font-bold text-2xl text-ink">₹0</span>
+          </div>
+        </div>
+
+        <button type="submit" id="placeOrderSubmitBtn" class="w-full h-13 py-3.5 rounded-full bg-forest hover:bg-forest-hover text-white text-[15px] font-semibold shadow-md transition">
+          Place Order
+        </button>
+        <p class="text-xs text-center text-muted">Prototype demo — no real payment will be charged.</p>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== ORDER SUCCESS MODAL ==================== -->
+  <div id="successModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 opacity-0 invisible modal-backdrop" role="dialog" aria-modal="true">
+    <div class="fixed inset-0 bg-forest-dark/60 backdrop-blur-sm" onclick="closeSuccessModal()"></div>
+    <div class="relative bg-ivory w-full max-w-md rounded-[28px] p-7 sm:p-8 shadow-2xl text-center modal-panel translate-y-6">
+      <div class="w-16 h-16 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center mx-auto mb-4">
+        <i data-lucide="check" class="w-8 h-8"></i>
+      </div>
+      <p class="text-xs font-bold tracking-[0.16em] uppercase text-terracotta mb-1">Order Confirmed</p>
+      <h2 class="font-display font-semibold text-3xl text-ink mb-2">That's a <em class="italic text-terracotta">good choice!</em></h2>
+      <p id="successSubText" class="text-sm text-muted mb-5">We've received your order and started preparing it fresh.</p>
+      <div id="successOrderSummary" class="bg-cream rounded-2xl p-4 border border-border text-left text-sm space-y-1.5 mb-6"></div>
+      <div class="space-y-2.5">
+        <button onclick="closeSuccessModal(); openOrdersModal();" class="w-full h-12 rounded-full bg-forest hover:bg-forest-hover text-white text-sm font-semibold transition">Track Live Order</button>
+        <button onclick="closeSuccessModal()" class="w-full h-12 rounded-full bg-sage-soft hover:bg-sage text-forest text-sm font-semibold transition">Back to Menu</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== ORDER TRACKING & HISTORY MODAL ==================== -->
+  <div id="ordersModal" class="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 opacity-0 invisible modal-backdrop" role="dialog" aria-modal="true">
+    <div class="fixed inset-0 bg-forest-dark/60 backdrop-blur-sm" onclick="closeOrdersModal()"></div>
+    <div class="relative bg-ivory w-full sm:max-w-2xl max-h-[90vh] rounded-t-[28px] sm:rounded-[28px] shadow-2xl overflow-hidden flex flex-col modal-panel translate-y-6">
+      <div class="px-6 py-5 border-b border-border flex items-center justify-between">
+        <div>
+          <p class="text-xs font-bold tracking-[0.16em] uppercase text-terracotta">Your Activity</p>
+          <h2 class="font-display font-semibold text-2xl text-ink">Order <em class="italic text-terracotta">tracking.</em></h2>
+        </div>
+        <button onclick="closeOrdersModal()" aria-label="Close orders" class="w-10 h-10 rounded-full bg-sage-soft text-forest flex items-center justify-center hover:bg-sage transition">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="ordersModalList" class="flex-1 overflow-y-auto p-6 space-y-4"></div>
+    </div>
+  </div>
+
+  <!-- ==================== TABLE RESERVATION MODAL ==================== -->
+  <div id="bookingModal" class="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 opacity-0 invisible modal-backdrop" role="dialog" aria-modal="true">
+    <div class="fixed inset-0 bg-forest-dark/60 backdrop-blur-sm" onclick="closeBookingModal()"></div>
+    <div class="relative bg-ivory w-full sm:max-w-xl max-h-[92vh] rounded-t-[28px] sm:rounded-[28px] shadow-2xl overflow-hidden flex flex-col modal-panel translate-y-6">
+      <div class="px-6 py-5 border-b border-border flex items-center justify-between">
+        <div>
+          <p class="text-xs font-bold tracking-[0.16em] uppercase text-terracotta">Save Your Spot</p>
+          <h2 class="font-display font-semibold text-2xl sm:text-3xl text-ink">Book a <em class="italic text-terracotta">table.</em></h2>
+        </div>
+        <button onclick="closeBookingModal()" aria-label="Close booking" class="w-10 h-10 rounded-full bg-sage-soft text-forest flex items-center justify-center hover:bg-sage transition">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="flex-1 overflow-y-auto p-6 space-y-6">
+        <form id="bookingForm" class="space-y-4">
+          <div class="grid sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-sm font-semibold text-ink mb-1.5">Date *</label>
+              <input id="bookingDate" name="date" type="date" required class="w-full h-12 px-4 rounded-xl bg-white border border-border text-ink focus:outline-none focus:border-forest" />
+            </div>
+            <div>
+              <label class="block text-sm font-semibold text-ink mb-1.5">Time Slot *</label>
+              <select name="time" required class="w-full h-12 px-4 rounded-xl bg-white border border-border text-ink focus:outline-none focus:border-forest">
+                <option value="09:00 AM">9:00 AM</option>
+                <option value="10:30 AM">10:30 AM</option>
+                <option value="12:00 PM">12:00 PM</option>
+                <option value="02:00 PM">2:00 PM</option>
+                <option value="04:00 PM">4:00 PM</option>
+                <option value="05:30 PM">5:30 PM</option>
+                <option value="07:00 PM">7:00 PM</option>
+                <option value="08:00 PM">8:00 PM</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-sm font-semibold text-ink mb-1.5">Party Size</label>
+            <div id="partySizeBtns" class="flex flex-wrap gap-2"></div>
+          </div>
+
+          <div>
+            <label class="block text-sm font-semibold text-ink mb-1.5">Seating Preference</label>
+            <select name="seating" class="w-full h-12 px-4 rounded-xl bg-white border border-border text-ink focus:outline-none focus:border-forest">
+              <option value="Indoor Cozy">Indoor Cozy</option>
+              <option value="Window Seat">Sunlit Window Seat</option>
+              <option value="Garden Patio">Garden Patio (Pet-friendly)</option>
+            </select>
+          </div>
+
+          <div class="grid sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-sm font-semibold text-ink mb-1.5">Your Name *</label>
+              <input name="name" required placeholder="Full name" class="w-full h-12 px-4 rounded-xl bg-white border border-border text-ink focus:outline-none focus:border-forest" />
+            </div>
+            <div>
+              <label class="block text-sm font-semibold text-ink mb-1.5">Phone *</label>
+              <input name="phone" type="tel" required placeholder="+91 98765 43210" class="w-full h-12 px-4 rounded-xl bg-white border border-border text-ink focus:outline-none focus:border-forest" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-sm font-semibold text-ink mb-1.5">Occasion or Notes <span class="font-normal text-muted">(optional)</span></label>
+            <input name="notes" placeholder="Birthday, quiet work corner, high chair..." class="w-full h-12 px-4 rounded-xl bg-white border border-border text-ink focus:outline-none focus:border-forest" />
+          </div>
+
+          <button type="submit" class="w-full h-12 rounded-full bg-forest hover:bg-forest-hover text-white text-[15px] font-semibold shadow-md transition">
+            Confirm Table Reservation
+          </button>
+        </form>
+
+        <!-- Upcoming Bookings List -->
+        <div id="upcomingBookingsWrap" class="hidden pt-5 border-t border-border">
+          <h3 class="text-xs font-bold tracking-[0.16em] uppercase text-muted mb-3">Your Upcoming Bookings</h3>
+          <div id="upcomingBookingsList" class="space-y-2.5"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== BUILT-IN CAFÉ MANAGER (ADMIN DASHBOARD) ==================== -->
+  <div id="adminModal" class="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 opacity-0 invisible modal-backdrop" role="dialog" aria-modal="true">
+    <div class="fixed inset-0 bg-forest-dark/70 backdrop-blur-sm" onclick="closeAdminModal()"></div>
+    <div class="relative bg-ivory w-full max-w-5xl max-h-[92vh] rounded-[24px] shadow-2xl overflow-hidden flex flex-col modal-panel translate-y-6">
+      <div class="px-5 sm:px-6 py-4 border-b border-border bg-cream flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <span class="w-9 h-9 rounded-xl bg-forest text-white flex items-center justify-center font-display italic font-bold text-xl">j.</span>
+          <div>
+            <h2 class="font-display font-bold text-xl text-ink leading-none">Café Manager</h2>
+            <p class="text-xs text-muted mt-0.5">Demo Administration Portal</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="adminLogoutBtn" class="hidden px-3.5 py-2 rounded-full bg-white border border-border text-xs font-semibold text-ink hover:bg-sage-soft transition">Log out</button>
+          <button onclick="closeAdminModal()" aria-label="Close Café Manager" class="w-10 h-10 rounded-full bg-sage-soft text-forest flex items-center justify-center hover:bg-sage transition">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Login View -->
+      <div id="adminLoginView" class="p-6 sm:p-10 flex items-center justify-center">
+        <div class="w-full max-w-sm">
+          <p class="text-xs font-bold tracking-[0.16em] uppercase text-terracotta mb-2">Welcome Back</p>
+          <h3 class="font-display font-semibold text-3xl text-ink mb-2">Manage <em class="italic text-terracotta">Juniper.</em></h3>
+          <p class="text-sm text-muted mb-6">Sign in to manage menu items, live orders, table bookings, and café settings.</p>
+          <form id="adminLoginForm" class="space-y-4">
+            <div>
+              <label class="block text-sm font-semibold text-ink mb-1">Email</label>
+              <input name="email" type="email" value="admin@junipercafe.example" required class="w-full h-12 px-4 rounded-xl bg-white border border-border focus:outline-none focus:border-forest" />
+            </div>
+            <div>
+              <label class="block text-sm font-semibold text-ink mb-1">Password</label>
+              <input name="password" type="password" value="juniper123" required class="w-full h-12 px-4 rounded-xl bg-white border border-border focus:outline-none focus:border-forest" />
+            </div>
+            <p id="adminLoginError" class="hidden text-xs font-medium text-red-600"></p>
+            <button type="submit" class="w-full h-12 rounded-full bg-forest hover:bg-forest-hover text-white text-sm font-semibold transition">Sign In to Dashboard</button>
+          </form>
+          <div class="mt-5 p-3.5 rounded-2xl bg-sage-soft border border-border text-xs text-muted">
+            <strong class="text-ink block mb-0.5">Demo credentials:</strong>
+            admin@junipercafe.example / juniper123
+          </div>
+        </div>
+      </div>
+
+      <!-- Dashboard View -->
+      <div id="adminDashboardView" class="hidden flex-1 overflow-hidden flex flex-col">
+        <!-- Admin Tabs -->
+        <div class="px-5 sm:px-6 pt-3 pb-2 border-b border-border bg-white flex items-center gap-2 overflow-x-auto no-scrollbar">
+          <button data-admin-tab="overview" class="admin-tab-btn px-4 py-2 rounded-full text-sm font-semibold whitespace-nowrap bg-forest text-white">Overview</button>
+          <button data-admin-tab="orders" class="admin-tab-btn px-4 py-2 rounded-full text-sm font-semibold whitespace-nowrap text-muted hover:bg-sage-soft">Orders</button>
+          <button data-admin-tab="menu" class="admin-tab-btn px-4 py-2 rounded-full text-sm font-semibold whitespace-nowrap text-muted hover:bg-sage-soft">Menu</button>
+          <button data-admin-tab="bookings" class="admin-tab-btn px-4 py-2 rounded-full text-sm font-semibold whitespace-nowrap text-muted hover:bg-sage-soft">Bookings</button>
+          <button data-admin-tab="settings" class="admin-tab-btn px-4 py-2 rounded-full text-sm font-semibold whitespace-nowrap text-muted hover:bg-sage-soft">Settings</button>
+        </div>
+
+        <div id="adminTabContent" class="flex-1 overflow-y-auto p-5 sm:p-6"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== ADMIN ADD/EDIT MENU ITEM MODAL ==================== -->
+  <div id="adminItemModal" class="fixed inset-0 z-[60] flex items-center justify-center p-4 opacity-0 invisible modal-backdrop" role="dialog" aria-modal="true">
+    <div class="fixed inset-0 bg-forest-dark/60 backdrop-blur-sm" onclick="closeAdminItemModal()"></div>
+    <div class="relative bg-ivory w-full max-w-md max-h-[90vh] overflow-y-auto rounded-[24px] p-6 shadow-2xl modal-panel translate-y-6">
+      <div class="flex items-center justify-between mb-4">
+        <h3 id="adminItemModalTitle" class="font-display font-semibold text-2xl text-ink">Add Menu Item</h3>
+        <button onclick="closeAdminItemModal()" class="w-9 h-9 rounded-full bg-sage-soft text-forest flex items-center justify-center"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <form id="adminItemForm" class="space-y-3.5">
+        <input type="hidden" name="id" />
+        <div>
+          <label class="block text-sm font-semibold mb-1">Item Name *</label>
+          <input name="name" required class="w-full h-11 px-3.5 rounded-xl bg-white border border-border" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-sm font-semibold mb-1">Price (₹) *</label>
+            <input name="price" type="number" min="1" required class="w-full h-11 px-3.5 rounded-xl bg-white border border-border" />
+          </div>
+          <div>
+            <label class="block text-sm font-semibold mb-1">Category *</label>
+            <select name="category" class="w-full h-11 px-3 rounded-xl bg-white border border-border">
+              <option>Coffee</option>
+              <option>Tea</option>
+              <option>Cold Drinks</option>
+              <option>Food</option>
+              <option>Dessert</option>
+              <option>Combos</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-sm font-semibold mb-1">Description *</label>
+          <textarea name="description" rows="2" required class="w-full p-3 rounded-xl bg-white border border-border"></textarea>
+        </div>
+        <div>
+          <label class="block text-sm font-semibold mb-1">Image URL</label>
+          <input name="image" placeholder="https://images.unsplash.com/..." class="w-full h-11 px-3.5 rounded-xl bg-white border border-border" />
+        </div>
+        <label class="flex items-center gap-2.5 text-sm font-medium cursor-pointer pt-1">
+          <input type="checkbox" name="available" checked class="w-4 h-4 accent-forest" />
+          Available on storefront menu
+        </label>
+        <button type="submit" class="w-full h-11 rounded-full bg-forest hover:bg-forest-hover text-white text-sm font-semibold transition mt-2">Save Item</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST NOTIFICATION ==================== -->
+  <div id="toast" role="status" aria-live="polite"
+    class="fixed bottom-24 lg:bottom-7 left-1/2 -translate-x-1/2 translate-y-6 opacity-0 pointer-events-none z-[70] bg-forest-dark text-white px-5 py-3 rounded-full shadow-float text-sm font-medium flex items-center gap-2.5 max-w-[92vw]">
+    <span class="w-2 h-2 rounded-full bg-terracotta-light shrink-0"></span>
+    <span id="toastText"></span>
+  </div>
+
+  <!-- ==================== APPLICATION SCRIPT ==================== -->
+
+</body>
+</html>
