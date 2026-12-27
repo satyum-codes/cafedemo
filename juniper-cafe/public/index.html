@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#f6f5f0">
+  <title>Juniper — Table Ordering Menu</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&family=Playfair+Display:ital,wght@0,600;0,700;1,600;1,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- Compact Sticky Header -->
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="#top" class="brand" aria-label="Juniper Menu Home">
+        <span class="brand-mark">j.</span>
+        <span class="brand-copy">
+          <span id="headerBrandName" class="brand-name">juniper</span>
+          <span class="brand-status">
+            <span id="headerStatusDot" class="status-dot"></span>
+            <span id="headerStatusText">Open · 9:00 AM – 9:00 PM</span>
+          </span>
+        </span>
+      </a>
+
+      <div class="header-actions">
+        <button id="openTableBtn" type="button" class="table-pill" aria-label="Change table or order mode">
+          <span class="icon" data-icon="qr"></span>
+          <span id="headerTableLabel">Table 04</span>
+        </button>
+
+        <button id="openCallBtn" type="button" class="header-btn header-btn-icon-only" aria-label="Call staff to table">
+          <span class="icon" data-icon="bell"></span>
+          <span class="header-label-desktop">Call Staff</span>
+        </button>
+
+        <button id="openTrackerBtn" type="button" class="header-btn header-btn-icon-only" aria-label="Track orders and view bill">
+          <span class="icon" data-icon="receipt"></span>
+          <span class="header-label-desktop">Orders</span>
+          <span id="trackerBadge" class="btn-badge hidden">0</span>
+        </button>
+
+        <button id="openReserveBtn" type="button" class="header-btn header-btn-icon-only" aria-label="Reserve a table">
+          <span class="icon" data-icon="calendar"></span>
+          <span class="header-label-desktop">Reserve</span>
+        </button>
+
+      </div>
+    </div>
+  </header>
+
+  <!-- Paused Notice Banner -->
+  <div id="pausedBanner" class="paused-banner hidden" role="status">
+    <span class="icon" data-icon="alert"></span>
+    <span>Online table ordering is currently paused. Please tap Call Staff for assistance.</span>
+  </div>
+
+  <div id="offlineBanner" class="paused-banner hidden" role="status">
+    <span class="icon" data-icon="alert"></span>
+    <span>Can't reach the café. Check your Wi-Fi; orders can't be sent right now.</span>
+  </div>
+
+  <div id="demoBanner" class="paused-banner hidden" role="status">
+    <span>Demo mode: orders stay on this device and do not reach the café.</span>
+  </div>
+
+  <!-- Main Workspace -->
+  <div id="top" class="app-shell">
+    <main class="main-column">
+
+      <!-- Clean Kiosk Welcome Strip -->
+      <section class="kiosk-banner" aria-label="Table ordering overview">
+        <div class="kiosk-banner-copy">
+          <span class="kiosk-eyebrow">
+            <span class="icon" data-icon="utensils"></span>
+            <span id="bannerModeLabel">Dine-in · Digital Menu</span>
+          </span>
+          <h1 id="bannerGreeting" class="kiosk-title">Order straight to Table 04</h1>
+          <p class="kiosk-sub">No paper menu needed. Browse in two columns, customize any cup or plate, and send rounds directly to the kitchen.</p>
+          <div class="kiosk-meta-row">
+            <button id="jumpCombosBtn" type="button" class="kiosk-chip">
+              <span class="icon" data-icon="tag"></span>
+              <span>Value Combos</span>
+            </button>
+            <button id="bannerCallBtn" type="button" class="kiosk-chip secondary">
+              <span class="icon" data-icon="bell"></span>
+              <span>Request Service</span>
+            </button>
+            <button id="bannerBillBtn" type="button" class="kiosk-chip secondary">
+              <span class="icon" data-icon="receipt"></span>
+              <span>Bill &amp; Split</span>
+            </button>
+          </div>
+        </div>
+        <div class="kiosk-banner-media" aria-hidden="true">
+          <img src="https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=900&q=80" alt="">
+        </div>
+      </section>
+
+      <!-- Sticky Category & Filter Bar -->
+      <div class="menu-toolbar">
+        <div id="categoryRail" class="category-rail" role="tablist" aria-label="Menu categories"></div>
+
+        <div class="controls-row">
+          <div class="search-wrap">
+            <span class="icon" data-icon="search"></span>
+            <input id="menuSearch" class="search-input" type="search" placeholder="Search coffee, sourdough, combos..." autocomplete="off" aria-label="Search menu items">
+            <button id="clearSearchBtn" type="button" class="search-clear hidden" aria-label="Clear search">
+              <span class="icon" data-icon="x"></span>
+            </button>
+          </div>
+
+          <button id="filterToggle" type="button" class="filter-toggle" aria-expanded="false" aria-controls="filterPanel">
+            <span class="icon" data-icon="sliders"></span>
+            <span>Filter</span>
+          </button>
+
+          <div id="filterPanel" class="filter-panel">
+          <div class="filter-group" role="group" aria-label="Dietary and bestseller filters">
+            <button type="button" class="filter-pill" data-filter="bestseller">Bestsellers</button>
+            <button type="button" class="filter-pill" data-filter="veg">Eggless / Veg</button>
+            <button type="button" class="filter-pill" data-filter="vegan">Vegan</button>
+          </div>
+
+          <select id="sortSelect" class="sort-select" aria-label="Sort menu items">
+            <option value="featured">Sort: Featured</option>
+            <option value="price-asc">Price: Low to High</option>
+            <option value="price-desc">Price: High to Low</option>
+            <option value="quick">Fastest Prep</option>
+          </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Two-Column Menu Sections Host -->
+      <div id="menuSections" aria-live="polite"></div>
+
+      <!-- Clean Venue Footer Strip -->
+      <footer class="menu-footer">
+        <div>
+          <strong id="footerBrandName">Juniper Coffee &amp; Kitchen</strong> ·
+          <span id="footerAddress">24 Garden Lane, City Centre</span> ·
+          <span id="footerPhone">+91 98765 43210</span>
+        </div>
+        <div class="footer-links">
+          <button id="footerReserveBtn" type="button" class="footer-link-btn">
+            <span class="icon" data-icon="calendar"></span>
+            <span>Book a Table</span>
+          </button>
+        </div>
+      </footer>
+    </main>
+
+    <!-- Desktop Persistent Bag Sidebar -->
+    <aside class="bag-sidebar" aria-label="Current order bag">
+      <div id="bagSidebarHost" class="bag-shell"></div>
+    </aside>
+  </div>
+
+  <!-- Mobile / Tablet Floating Cart Bar -->
+  <button id="mobileCartBar" type="button" class="mobile-cart-bar" aria-label="Open order bag">
+    <div class="mcb-left">
+      <span id="mcbCount" class="mcb-count tabular">0</span>
+      <div class="mcb-meta">
+        <div id="mcbTotal" class="mcb-total tabular">₹0</div>
+        <div id="mcbSub" class="mcb-sub">Incl. GST · Table 04</div>
+      </div>
+    </div>
+    <span class="mcb-cta">
+      <span>View Bag</span>
+      <span class="icon" data-icon="chevronRight"></span>
+    </span>
+  </button>
+
+  <!-- Phone Bottom Navigation -->
+  <nav class="bottom-nav" aria-label="Main">
+    <button id="navMenu" type="button" class="nav-item">
+      <span class="icon" data-icon="utensils"></span>
+      <span>Menu</span>
+    </button>
+    <button id="navSaved" type="button" class="nav-item">
+      <span class="icon" data-icon="heart"></span>
+      <span>Saved</span>
+    </button>
+    <button id="navCall" type="button" class="nav-item">
+      <span class="icon" data-icon="bell"></span>
+      <span>Call staff</span>
+    </button>
+    <button id="navOrders" type="button" class="nav-item">
+      <span class="icon" data-icon="receipt"></span>
+      <span>Orders</span>
+      <span id="navOrdersBadge" class="btn-badge hidden">0</span>
+    </button>
+    <button id="navMore" type="button" class="nav-item">
+      <span class="icon" data-icon="more"></span>
+      <span>More</span>
+    </button>
+  </nav>
+
+  <!-- Phone "More" Sheet -->
+  <div id="moreModal" class="modal-shell sheet-mobile" role="dialog" aria-modal="true" aria-labelledby="moreTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="moreTitle">More</h2>
+        <button id="closeMoreModal" type="button" class="close-btn" aria-label="Close menu">
+          <span class="icon" data-icon="x"></span>
+        </button>
+      </div>
+      <div class="modal-body more-list">
+        <button id="moreReserve" type="button" class="more-row"><span class="icon" data-icon="calendar"></span><span>Reserve a table</span></button>
+        <button id="moreBill" type="button" class="more-row"><span class="icon" data-icon="receipt"></span><span>Bill &amp; split</span></button>
+        <a id="moreCall" class="more-row" href="tel:+919876543210"><span class="icon" data-icon="phone"></span><span>Phone the café</span></a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Shared Backdrop -->
+  <div id="backdrop" class="backdrop"></div>
+
+  <!-- Mobile Slide-Over Bag Drawer -->
+  <aside id="cartDrawer" class="cart-drawer" aria-hidden="true" aria-label="Order bag drawer">
+    <div id="drawerBagHost" class="bag-shell"></div>
+  </aside>
+
+  <!-- Item Customizer Modal / Mobile Bottom Sheet -->
+  <div id="customModal" class="modal-shell sheet-mobile" role="dialog" aria-modal="true" aria-labelledby="customTitle">
+    <div class="modal-card">
+      <div class="custom-hero">
+        <img id="customImage" src="" alt="">
+        <button id="closeCustomModal" type="button" class="close-btn" aria-label="Close customization">
+          <span class="icon" data-icon="x"></span>
+        </button>
+      </div>
+      <div id="customBody" class="modal-body"></div>
+      <div class="modal-foot">
+        <div class="stepper" style="flex:0 0 auto; min-width:104px; height:44px;">
+          <button id="customQtyDec" type="button" aria-label="Decrease quantity">
+            <span class="icon" data-icon="minus"></span>
+          </button>
+          <span id="customQtyVal" class="tabular">1</span>
+          <button id="customQtyInc" type="button" aria-label="Increase quantity">
+            <span class="icon" data-icon="plus"></span>
+          </button>
+        </div>
+        <button id="customConfirmBtn" type="button" class="btn-primary" style="flex:1;">
+          <span>Add to Order</span>
+          <span id="customConfirmTotal" class="tabular">₹0</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Table & Mode Selector Modal -->
+  <div id="tableModal" class="modal-shell sheet-mobile" role="dialog" aria-modal="true" aria-labelledby="tableModalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <h2 id="tableModalTitle">Select Table or Mode</h2>
+          <p>Choose your table number so the kitchen delivers straight to you.</p>
+        </div>
+        <button id="closeTableModal" type="button" class="close-btn" aria-label="Close table selector">
+          <span class="icon" data-icon="x"></span>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="opt-label"><span>Order Mode</span></div>
+        <div class="mode-switch" style="margin:0 0 16px;">
+          <button type="button" class="mode-btn" data-modal-mode="Dine-in">
+            <span class="icon" data-icon="utensils"></span>
+            <span>Dine-in</span>
+          </button>
+          <button type="button" class="mode-btn" data-modal-mode="Takeaway">
+            <span class="icon" data-icon="bag"></span>
+            <span>Takeaway</span>
+          </button>
+        </div>
+
+        <div id="tablePickerWrap">
+          <div class="opt-label"><span>Table Number</span></div>
+          <div id="tableGrid" class="table-grid"></div>
+        </div>
+
+        <div class="field">
+          <label for="guestNameInput">Your Name (optional)</label>
+          <input id="guestNameInput" type="text" placeholder="Shown on kitchen ticket &amp; order tracker">
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button id="saveTableBtn" type="button" class="btn-primary" style="width:100%;">Confirm Selection</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- One-Tap Call Staff Modal -->
+  <div id="callModal" class="modal-shell sheet-mobile" role="dialog" aria-modal="true" aria-labelledby="callModalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <h2 id="callModalTitle">Request Table Service</h2>
+          <p id="callModalSub">A team member will head to Table 04 shortly.</p>
+        </div>
+        <button id="closeCallModal" type="button" class="close-btn" aria-label="Close staff request">
+          <span class="icon" data-icon="x"></span>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div id="serviceGrid" class="service-grid"></div>
+        <div class="field" style="margin-top:14px;">
+          <label for="serviceNoteInput">Short Note (optional)</label>
+          <input id="serviceNoteInput" type="text" placeholder="e.g. Need 2 extra glasses, chilli flakes">
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button id="sendServiceBtn" type="button" class="btn-primary" style="width:100%;">Send Request to Staff</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Order Tracker, Split Bill & Printable Tax Invoice Modal -->
+  <div id="trackerModal" class="modal-shell sheet-mobile" role="dialog" aria-modal="true" aria-labelledby="trackerTitle">
+    <div class="modal-card wide">
+      <div class="modal-head">
+        <div>
+          <h2 id="trackerTitle">Table Orders &amp; Bill</h2>
+          <p id="trackerSub">Live round updates, split bill calculator, and printable invoice.</p>
+        </div>
+        <button id="closeTrackerModal" type="button" class="close-btn" aria-label="Close order tracker">
+          <span class="icon" data-icon="x"></span>
+        </button>
+      </div>
+      <div id="trackerBody" class="modal-body"></div>
+      <div class="modal-foot no-print">
+        <button id="trackerOrderMoreBtn" type="button" class="btn-secondary">Order More Items</button>
+        <button id="trackerPrintBtn" type="button" class="btn-primary">
+          <span class="icon" data-icon="printer"></span>
+          <span>Print Bill</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Table Reservation Modal -->
+  <div id="reserveModal" class="modal-shell sheet-mobile" role="dialog" aria-modal="true" aria-labelledby="reserveTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <h2 id="reserveTitle">Reserve a Table</h2>
+          <p>Book ahead for coffee catch-ups or group seating.</p>
+        </div>
+        <button id="closeReserveModal" type="button" class="close-btn" aria-label="Close reservation">
+          <span class="icon" data-icon="x"></span>
+        </button>
+      </div>
+      <form id="reserveForm">
+        <div class="modal-body" style="display:flex; flex-direction:column; gap:12px;">
+          <div class="form-grid-2">
+            <div class="field">
+              <label for="resName">Full Name</label>
+              <input id="resName" required type="text" placeholder="Your name">
+            </div>
+            <div class="field">
+              <label for="resPhone">Phone Number</label>
+              <input id="resPhone" required type="tel" autocomplete="tel" pattern="[+0-9 \(\)\-]{10,16}" title="Enter a 10 digit phone number" placeholder="+91 98765 43210">
+            </div>
+          </div>
+          <div class="form-grid-2">
+            <div class="field">
+              <label for="resDate">Date</label>
+              <input id="resDate" required type="date">
+            </div>
+            <div class="field">
+              <label for="resTime">Time Slot</label>
+              <select id="resTime" required>
+                <option value="9:30 AM">9:30 AM</option>
+                <option value="11:00 AM">11:00 AM</option>
+                <option value="12:30 PM">12:30 PM</option>
+                <option value="2:00 PM">2:00 PM</option>
+                <option value="4:30 PM">4:30 PM</option>
+                <option value="6:00 PM" selected>6:00 PM</option>
+                <option value="7:30 PM">7:30 PM</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-grid-2">
+            <div class="field">
+              <label for="resGuests">Guests</label>
+              <select id="resGuests">
+                <option value="1">1 guest</option>
+                <option value="2" selected>2 guests</option>
+                <option value="4">4 guests</option>
+                <option value="6">6 guests</option>
+                <option value="8">8+ guests</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="resArea">Seating Preference</label>
+              <select id="resArea">
+                <option value="Indoor Table">Indoor Table</option>
+                <option value="Window Booth">Window Booth</option>
+                <option value="Garden Courtyard">Garden Courtyard</option>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label for="resNote">Special Request (optional)</label>
+            <textarea id="resNote" placeholder="High chair, birthday note, quiet corner..."></textarea>
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn-secondary" id="cancelReserveBtn">Cancel</button>
+          <button type="submit" class="btn-primary">Confirm Booking</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Invoice copy used only while printing -->
+  <div id="printRoot" aria-hidden="true"></div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="js/core.js" defer></script>
+  <script src="js/store.js" defer></script>
+  <script src="js/app.js" defer></script>
+</body>
+</html>
