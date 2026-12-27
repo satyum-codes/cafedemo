@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&family=Playfair+Display:ital,wght@0,600;0,700;1,600;1,700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
 
@@ -48,11 +48,6 @@
           <span class="header-label-desktop">Reserve</span>
         </button>
 
-        <button id="openAdminBtn" type="button" class="header-btn header-btn-icon-only" aria-label="Open staff kitchen dashboard">
-          <span class="icon" data-icon="layout"></span>
-          <span class="header-label-desktop">Staff</span>
-          <span id="staffBadge" class="btn-badge hidden">0</span>
-        </button>
       </div>
     </div>
   </header>
@@ -61,6 +56,15 @@
   <div id="pausedBanner" class="paused-banner hidden" role="status">
     <span class="icon" data-icon="alert"></span>
     <span>Online table ordering is currently paused. Please tap Call Staff for assistance.</span>
+  </div>
+
+  <div id="offlineBanner" class="paused-banner hidden" role="status">
+    <span class="icon" data-icon="alert"></span>
+    <span>Can't reach the café. Check your Wi-Fi; orders can't be sent right now.</span>
+  </div>
+
+  <div id="demoBanner" class="paused-banner hidden" role="status">
+    <span>Demo mode: orders stay on this device and do not reach the café.</span>
   </div>
 
   <!-- Main Workspace -->
@@ -146,10 +150,6 @@
             <span class="icon" data-icon="calendar"></span>
             <span>Book a Table</span>
           </button>
-          <button id="footerAdminBtn" type="button" class="footer-link-btn">
-            <span class="icon" data-icon="layout"></span>
-            <span>Staff KDS</span>
-          </button>
         </div>
       </footer>
     </main>
@@ -213,7 +213,6 @@
         <button id="moreReserve" type="button" class="more-row"><span class="icon" data-icon="calendar"></span><span>Reserve a table</span></button>
         <button id="moreBill" type="button" class="more-row"><span class="icon" data-icon="receipt"></span><span>Bill &amp; split</span></button>
         <a id="moreCall" class="more-row" href="tel:+919876543210"><span class="icon" data-icon="phone"></span><span>Phone the café</span></a>
-        <button id="moreStaff" type="button" class="more-row"><span class="icon" data-icon="layout"></span><span>Staff dashboard</span><span id="moreStaffBadge" class="row-badge hidden">0</span></button>
       </div>
     </div>
   </div>
@@ -337,7 +336,7 @@
         <button id="trackerOrderMoreBtn" type="button" class="btn-secondary">Order More Items</button>
         <button id="trackerPrintBtn" type="button" class="btn-primary">
           <span class="icon" data-icon="printer"></span>
-          <span>Print Invoice</span>
+          <span>Print Bill</span>
         </button>
       </div>
     </div>
@@ -364,7 +363,7 @@
             </div>
             <div class="field">
               <label for="resPhone">Phone Number</label>
-              <input id="resPhone" required type="tel" autocomplete="tel" pattern="[+0-9 ()\-]{10,16}" title="Enter a 10 digit phone number" placeholder="+91 98765 43210">
+              <input id="resPhone" required type="tel" autocomplete="tel" pattern="[+0-9 \(\)\-]{10,16}" title="Enter a 10 digit phone number" placeholder="+91 98765 43210">
             </div>
           </div>
           <div class="form-grid-2">
@@ -418,143 +417,14 @@
     </div>
   </div>
 
-  <!-- Staff KDS & Café Manager Modal -->
-  <div id="adminModal" class="modal-shell" role="dialog" aria-modal="true" aria-labelledby="adminTitle">
-    <div class="modal-card admin-wide">
-      <div class="modal-head">
-        <div>
-          <h2 id="adminTitle">Staff KDS &amp; Manager</h2>
-          <p>Live kitchen tickets, table alerts, menu availability, bookings, and store settings.</p>
-        </div>
-        <div class="admin-row-actions">
-          <button id="adminLogoutBtn" type="button" class="btn-secondary hidden" style="height:34px; font-size:12px;">Sign Out</button>
-          <button id="closeAdminModal" type="button" class="close-btn" aria-label="Close staff portal">
-            <span class="icon" data-icon="x"></span>
-          </button>
-        </div>
-      </div>
-
-      <div id="adminLoginView" class="modal-body">
-        <form id="adminLoginForm" class="admin-login-box">
-          <div class="empty-icon-circle" style="margin:0 auto;">
-            <span class="icon" data-icon="lock"></span>
-          </div>
-          <div>
-            <h3>Enter Staff PIN</h3>
-            <p style="font-size:13px; color:var(--muted); margin-top:4px;">Client-side demo workspace · Default PIN is <strong>1234</strong></p>
-          </div>
-          <div class="field" style="text-align:left;">
-            <label for="adminPinInput">4-Digit PIN</label>
-            <input id="adminPinInput" type="password" inputmode="numeric" maxlength="6" placeholder="1234" required>
-          </div>
-          <p id="adminLoginErr" style="font-size:12.5px; color:var(--danger); min-height:18px;"></p>
-          <button type="submit" class="btn-primary">Unlock Dashboard</button>
-        </form>
-      </div>
-
-      <div id="adminAppView" class="hidden" style="display:flex; flex-direction:column; flex:1; min-height:0;">
-        <div id="adminTabs" class="admin-tabs" role="tablist">
-          <button type="button" class="admin-tab active" data-admin-tab="kds">Kitchen (KDS)</button>
-          <button type="button" class="admin-tab" data-admin-tab="alerts">Service Alerts</button>
-          <button type="button" class="admin-tab" data-admin-tab="bills">Open Bills</button>
-          <button type="button" class="admin-tab" data-admin-tab="menu">Menu Manager</button>
-          <button type="button" class="admin-tab" data-admin-tab="bookings">Reservations</button>
-          <button type="button" class="admin-tab" data-admin-tab="settings">Settings</button>
-        </div>
-        <div id="adminBody" class="modal-body"></div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Add / Edit Menu Item Modal -->
-  <div id="adminItemModal" class="modal-shell high" role="dialog" aria-modal="true" aria-labelledby="adminItemTitle">
-    <div class="modal-card">
-      <div class="modal-head">
-        <h2 id="adminItemTitle">Add Menu Item</h2>
-        <button id="closeAdminItemModal" type="button" class="close-btn" aria-label="Close item editor">
-          <span class="icon" data-icon="x"></span>
-        </button>
-      </div>
-      <form id="adminItemForm">
-        <input id="editItemId" type="hidden">
-        <div class="modal-body" style="display:flex; flex-direction:column; gap:12px;">
-          <div class="form-grid-2">
-            <div class="field">
-              <label for="itemName">Dish / Drink Name</label>
-              <input id="itemName" required type="text" placeholder="e.g. Hazelnut Cold Coffee">
-            </div>
-            <div class="field">
-              <label for="itemPrice">Price (₹)</label>
-              <input id="itemPrice" required type="number" min="1" step="1" placeholder="220">
-            </div>
-          </div>
-          <div class="form-grid-2">
-            <div class="field">
-              <label for="itemCategory">Category</label>
-              <select id="itemCategory">
-                <option value="Combos">Combos</option>
-                <option value="Coffee">Coffee</option>
-                <option value="Tea">Tea</option>
-                <option value="Cold drinks">Cold drinks</option>
-                <option value="Food">Food</option>
-                <option value="Dessert">Dessert</option>
-              </select>
-            </div>
-            <div class="field">
-              <label for="itemKind">Customization Type</label>
-              <select id="itemKind">
-                <option value="drink-milk">Milk-based drink</option>
-                <option value="drink-black">Black / Cold drink</option>
-                <option value="food">Food / Plate</option>
-                <option value="dessert">Dessert</option>
-                <option value="combo">Value Combo</option>
-              </select>
-            </div>
-          </div>
-          <div class="form-grid-2">
-            <div class="field">
-              <label for="itemPrep">Prep Time</label>
-              <input id="itemPrep" type="text" placeholder="e.g. 5 min" value="5 min">
-            </div>
-            <div class="field">
-              <label for="itemKcal">Calories (kcal)</label>
-              <input id="itemKcal" type="number" min="0" placeholder="210" value="220">
-            </div>
-          </div>
-          <div class="field">
-            <label for="itemImage">Image URL</label>
-            <input id="itemImage" type="url" placeholder="https://images.unsplash.com/...">
-          </div>
-          <div class="field">
-            <label for="itemDesc">Description</label>
-            <textarea id="itemDesc" required placeholder="Short appetizing description"></textarea>
-          </div>
-          <div style="display:flex; flex-wrap:wrap; gap:14px; font-size:13px; font-weight:600;">
-            <label style="display:inline-flex; align-items:center; gap:6px; cursor:pointer;">
-              <input id="itemEggless" type="checkbox" checked> Eggless / Veg
-            </label>
-            <label style="display:inline-flex; align-items:center; gap:6px; cursor:pointer;">
-              <input id="itemVegan" type="checkbox"> Vegan
-            </label>
-            <label style="display:inline-flex; align-items:center; gap:6px; cursor:pointer;">
-              <input id="itemBestseller" type="checkbox"> Bestseller
-            </label>
-          </div>
-        </div>
-        <div class="modal-foot">
-          <button type="button" class="btn-secondary" id="cancelItemModalBtn">Cancel</button>
-          <button type="submit" class="btn-primary">Save Item</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
   <!-- Invoice copy used only while printing -->
   <div id="printRoot" aria-hidden="true"></div>
 
   <!-- Toast Notification -->
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <script src="script.js" defer></script>
+  <script src="js/core.js" defer></script>
+  <script src="js/store.js" defer></script>
+  <script src="js/app.js" defer></script>
 </body>
 </html>
