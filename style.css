@@ -561,7 +561,7 @@ textarea:focus-visible {
   min-width: 0;
 }
 
-.search-wrap .icon {
+.search-wrap > .icon {
   position: absolute;
   left: 11px;
   top: 50%;
@@ -1675,12 +1675,14 @@ textarea:focus-visible {
   background: var(--bg-surface);
   box-shadow: -16px 0 48px rgba(17, 28, 21, 0.22);
   transform: translateX(104%);
-  transition: transform 0.3s cubic-bezier(0.22, 0.85, 0.24, 1);
+  visibility: hidden;
+  transition: transform 0.3s cubic-bezier(0.22, 0.85, 0.24, 1), visibility 0.3s;
   display: flex;
   flex-direction: column;
 }
 
 .cart-drawer.open {
+  visibility: visible;
   transform: translateX(0);
 }
 
@@ -2527,32 +2529,405 @@ body.has-cart-bar .toast {
   }
 }
 
-/* ---------------- Print Stylesheet (Tax Invoice) ---------------- */
-@media print {
-  body * {
-    visibility: hidden !important;
+/* ---------------- Toolbar filter panel ---------------- */
+.filter-panel {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.filter-toggle {
+  display: none;
+}
+
+/* Forms inside sheets: body scrolls, footer buttons stay on screen */
+#reserveForm,
+#adminItemForm {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+
+.reorder-btn {
+  width: 100%;
+  margin-top: 10px;
+}
+
+/* ---------------- Bottom navigation & More sheet ---------------- */
+.bottom-nav {
+  display: none;
+}
+
+.more-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+}
+
+.more-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 52px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  font-weight: 700;
+  text-align: left;
+}
+
+.row-badge {
+  margin-left: auto;
+  min-width: 24px;
+  padding: 1px 8px;
+  border-radius: var(--radius-pill);
+  background: var(--terracotta);
+  color: #fff;
+  font-size: 12px;
+  text-align: center;
+}
+
+#printRoot {
+  display: none;
+}
+
+@media (min-width: 640px) {
+  /* Side-by-side cards need room, so fit as many 340px columns as will go */
+  .menu-grid {
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
   }
 
-  #printArea,
-  #printArea * {
-    visibility: visible !important;
+  .card-footer {
+    flex-wrap: wrap;
   }
 
-  #printArea {
+  .table-grid {
+    grid-template-columns: repeat(6, 1fr);
+  }
+}
+
+/* ---------------- Phones ---------------- */
+@media (max-width: 639px) {
+  :root {
+    --nav-h: 62px;
+  }
+
+  .header-inner {
+    padding: 0 12px;
+  }
+
+  .header-actions .header-btn {
+    display: none;
+  }
+
+  .brand {
+    flex-shrink: 1;
+    overflow: hidden;
+  }
+
+  .table-pill {
+    height: 40px;
+    padding: 0 14px;
+    flex-shrink: 0;
+  }
+
+  .bottom-nav {
     position: fixed;
     left: 0;
-    top: 0;
-    width: 100%;
-    max-width: 420px;
-    margin: 0 auto;
-    padding: 20px;
-    background: #fff !important;
-    color: #000 !important;
-    box-shadow: none !important;
-    border: none !important;
+    right: 0;
+    bottom: 0;
+    z-index: 33;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    height: calc(var(--nav-h) + env(safe-area-inset-bottom, 0px));
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    background: var(--bg-warm);
+    border-top: 1px solid var(--line);
   }
 
-  .no-print {
+  .nav-item {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 700;
+  }
+
+  .nav-item .icon {
+    width: 22px;
+    height: 22px;
+  }
+
+  .nav-item.active {
+    color: var(--forest);
+    box-shadow: inset 0 3px 0 var(--forest);
+  }
+
+  .nav-item .btn-badge {
+    top: 6px;
+    right: calc(50% - 22px);
+  }
+
+  .main-column {
+    padding-bottom: calc(var(--nav-h) + 96px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .mobile-cart-bar {
+    bottom: calc(var(--nav-h) + 8px + env(safe-area-inset-bottom, 0px));
+    transform: translateY(calc(100% + var(--nav-h) + 40px));
+    visibility: hidden;
+    transition: transform 0.28s ease, visibility 0.28s;
+  }
+
+  .mobile-cart-bar.visible {
+    transform: translateY(0);
+    visibility: visible;
+  }
+
+  .toast,
+  body.has-cart-bar .toast {
+    width: max-content;
+    border-radius: var(--radius-md);
+    bottom: calc(var(--nav-h) + 16px + env(safe-area-inset-bottom, 0px));
+  }
+
+  body.has-cart-bar .toast {
+    bottom: calc(var(--nav-h) + 80px + env(safe-area-inset-bottom, 0px));
+  }
+
+  body.no-scroll .toast {
+    top: 12px;
+    bottom: auto;
+  }
+
+  /* Shorter welcome card: bill and service live in the bottom bar */
+  .kiosk-banner-copy {
+    padding: 14px;
+    gap: 8px;
+  }
+
+  .kiosk-sub,
+  .kiosk-meta-row .secondary {
+    display: none;
+  }
+
+  .kiosk-title {
+    font-size: 20px;
+  }
+
+  .kiosk-chip {
+    min-height: 40px;
+  }
+
+  /* Two-row sticky toolbar; filters open on demand */
+  .controls-row .search-wrap {
+    flex: 1 1 0;
+  }
+
+  .search-input {
+    height: 42px;
+  }
+
+  .search-clear {
+    width: 36px;
+    height: 36px;
+    right: 3px;
+  }
+
+  .filter-toggle {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 42px;
+    padding: 0 14px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    background: var(--bg-surface);
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  .filter-toggle[aria-expanded="true"] {
+    border-color: var(--forest);
+    background: var(--sage-soft);
+  }
+
+  .filter-toggle.has-value::after {
+    content: "";
+    position: absolute;
+    top: -3px;
+    right: -3px;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--terracotta);
+  }
+
+  .filter-panel {
+    display: none;
+    width: 100%;
+  }
+
+  .filter-panel.open {
+    display: flex;
+  }
+
+  .filter-group {
+    flex-wrap: wrap;
+  }
+
+  .sort-select {
+    width: 100%;
+  }
+
+  /* Finger-sized controls */
+  .cat-chip,
+  .filter-pill,
+  .sort-select,
+  .admin-tab,
+  .tip-btn,
+  .btn-outline-sm,
+  .promo-input,
+  .btn-mini-add,
+  .btn-danger-outline,
+  .inline-select {
+    min-height: 40px;
+  }
+
+  .fav-btn {
+    width: 36px;
+    height: 36px;
+    top: 5px;
+    right: 5px;
+  }
+
+  .fav-btn .icon {
+    width: 17px;
+    height: 17px;
+  }
+
+  .btn-add,
+  .stepper {
+    height: 40px;
+  }
+
+  .stepper button {
+    width: 40px;
+  }
+
+  .close-btn {
+    width: 40px;
+    height: 40px;
+  }
+
+  .bag-stepper {
+    height: 38px !important;
+  }
+
+  .bag-stepper button {
+    width: 40px;
+  }
+
+  .text-action,
+  .footer-link-btn,
+  .toggle-btn,
+  .promo-chip {
+    min-height: 36px;
+    padding-inline: 6px;
+  }
+
+  .promo-chip {
+    padding-inline: 12px;
+  }
+
+  /* 16px stops iOS zooming the page when a field is tapped */
+  .search-input,
+  .promo-input,
+  .field input,
+  .field select,
+  .field textarea {
+    font-size: 16px;
+  }
+
+  .bag-foot,
+  .modal-foot {
+    padding-bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+  }
+
+  #adminModal {
+    padding: 0;
+  }
+
+  #adminModal .modal-card {
+    max-width: 100%;
+    height: 100dvh;
+    max-height: 100dvh;
+    border-radius: 0;
+  }
+
+  #adminModal .modal-head p {
+    display: none;
+  }
+
+  .admin-tabs {
+    padding: 8px 12px;
+  }
+
+  .custom-hero {
+    height: 150px;
+  }
+}
+
+@media (max-width: 379px) {
+  .brand-mark {
+    display: none;
+  }
+
+  .opt-grid.cols-3 {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .modal-foot {
+    padding-inline: 12px;
+  }
+}
+
+/* Short screens (landscape phones): don't pin the toolbar over the menu */
+@media (max-height: 500px) {
+  .menu-toolbar {
+    position: static;
+  }
+
+  .custom-hero {
+    height: 90px;
+  }
+}
+
+/* ---------------- Print Stylesheet (Tax Invoice) ---------------- */
+@media print {
+  body.printing-invoice {
+    overflow: visible !important;
+    background: #fff;
+  }
+
+  body.printing-invoice > *:not(#printRoot) {
     display: none !important;
+  }
+
+  body.printing-invoice #printRoot {
+    display: block;
+    max-width: 420px;
+    margin: 0 auto;
+    color: #000;
+    font-size: 12.5px;
   }
 }
